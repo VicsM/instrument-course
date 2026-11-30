@@ -99,11 +99,23 @@
   ::-webkit-scrollbar-thumb{background:#2b3444;border-radius:6px}
   ::-webkit-scrollbar-thumb:hover{background:#39465c}
   ::-webkit-scrollbar-track{background:transparent}
+
+  /* ---- 课程 / 做题 顶部切换 ---- */
+  .tabs{display:flex;gap:6px;padding:12px 12px 4px}
+  .tabs button{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--dim);border-radius:8px;padding:7px 0;cursor:pointer;font-size:13px;font-family:inherit}
+  .tabs button.on{background:var(--hl);border-color:#33507f;color:var(--fg);font-weight:600}
+  .quizwrap{position:fixed;inset:0;z-index:50;background:#0f1115;display:none}
+  .quizwrap.on{display:block}
+  .quizwrap iframe{width:100%;height:100%;border:0;display:block;background:#0f1115}
+  .quizback{position:fixed;right:16px;bottom:16px;z-index:60;border:0;border-radius:999px;padding:10px 18px;font-size:13.5px;cursor:pointer;
+            background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+  .quizback:hover{filter:brightness(1.1)}
 </style>
 </head>
 <body>
 <div class="wrap">
   <aside>
+    <div class="tabs"><button id="tabCourse" class="on">课程</button><button id="tabQuiz">做题</button></div>
     <div class="brand">现代仪器分析技术<small id="sub">课程录音 · 字幕</small></div>
     <div class="lessons" id="lessons"></div>
     <div class="foot" id="foot"></div>
@@ -162,6 +174,7 @@
     </div>
   </main>
 </div>
+<div class="quizwrap" id="quizwrap"><iframe id="quizframe" src="about:blank" title="习题"></iframe><button class="quizback" id="quizback">← 返回课程</button></div>
 <div class="lb" id="lb"><img id="lbImg" alt="课件"></div>
 <div class="hint" id="hint"><span id="hintText"></span><button id="hintGo">继续</button><button id="hintX">×</button></div>
 
@@ -486,6 +499,7 @@
   window.addEventListener("beforeunload", () => { savePos(); });
 
   document.addEventListener("keydown", (e) => {
+    if ($("quizwrap").classList.contains("on")) return;
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
     if (typing) return;
     if (e.code === "Space") { e.preventDefault(); au.paused ? au.play() : au.pause(); }
@@ -535,6 +549,26 @@
     if (au.readyState >= 1) go();
     else au.addEventListener("loadedmetadata", go, { once: true });
   }
+  /* ---- 课程 / 做题 切换 ---- */
+  {
+    const qw = $("quizwrap"), qf = $("quizframe");
+    let loaded = false;
+    const switchTab = (t) => {
+      const isQuiz = t === "quiz";
+      qw.classList.toggle("on", isQuiz);
+      $("tabCourse").classList.toggle("on", !isQuiz);
+      $("tabQuiz").classList.toggle("on", isQuiz);
+      if (isQuiz) {
+        if (!loaded) { qf.src = "quiz.html"; loaded = true; }
+        if (!au.paused) au.pause();
+      }
+    };
+    $("tabCourse").onclick = () => switchTab("course");
+    $("tabQuiz").onclick = () => switchTab("quiz");
+    $("quizback").onclick = () => switchTab("course");
+    if (new URLSearchParams(location.search).get("tab") === "quiz") switchTab("quiz");
+  }
+
 })();
 </script>
 </body>
