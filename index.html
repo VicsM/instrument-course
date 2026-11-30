@@ -110,13 +110,77 @@
   .quizback{position:fixed;right:16px;bottom:16px;z-index:60;border:0;border-radius:999px;padding:10px 18px;font-size:13.5px;cursor:pointer;
             background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.45)}
   .quizback:hover{filter:brightness(1.1)}
+
+  /* ---- 统一顶栏 ---- */
+  #nav{position:fixed;top:0;left:0;right:0;height:48px;display:flex;align-items:center;gap:18px;
+       padding:0 14px;background:var(--panel);border-bottom:1px solid var(--line);z-index:80}
+  #nav .nbrand{font-weight:600;font-size:14.5px;letter-spacing:.3px;white-space:nowrap}
+  #nav .nbrand small{color:var(--dim);font-weight:400;font-size:11.5px;margin-left:6px}
+  @media(max-width:760px){#nav .nbrand{display:none}#nav{gap:8px}#nav .tabs button{padding:6px 12px}}
+  #nav .tabs{padding:0;gap:4px;display:flex}
+  #nav .tabs button{flex:0 0 auto;padding:6px 16px;font-size:13px;font-family:inherit}
+  #nav .sp{flex:1}
+  #nav .navbtn{background:transparent;border:1px solid var(--line);color:var(--dim);border-radius:8px;
+               padding:6px 12px;font-size:12.5px;font-family:inherit;cursor:pointer}
+  #nav .navbtn:hover{background:var(--panel2);color:var(--fg)}
+  .wrap{height:calc(100vh - 48px);margin-top:48px}
+  .quizwrap{top:48px!important}
+
+  /* ---- 讲义 ---- */
+  .noteswrap{position:fixed;top:48px;left:0;right:0;bottom:0;display:none;background:var(--bg);z-index:50}
+  .noteswrap.on{display:flex}
+  .nlist{width:196px;flex:0 0 196px;background:var(--panel);border-right:1px solid var(--line);
+         overflow:auto;padding:10px 8px}
+  .nitem{padding:9px 11px;border-radius:8px;cursor:pointer;font-size:13px;margin-bottom:4px;
+         color:var(--dim);border:1px solid transparent;white-space:nowrap}
+  .nitem:hover{background:var(--panel2)}
+  .nitem.on{background:var(--hl);color:var(--fg);font-weight:600;border-color:transparent}
+  .nview{flex:1;min-width:0;background:#52565c;display:flex;flex-direction:column}
+  .nbar{height:34px;flex:0 0 34px;display:flex;align-items:center;gap:10px;padding:0 12px;
+        background:var(--panel);border-bottom:1px solid var(--line);font-size:12.5px;color:var(--dim)}
+  .nbar a{margin-left:auto;color:var(--accent);text-decoration:none}
+  .nbar a:hover{text-decoration:underline}
+  .nview iframe{width:100%;flex:1;min-height:0;border:0;display:block}
+  @media(max-width:760px){
+    #nav{gap:10px}
+    #nav .nbrand{font-size:13px}
+    #nav .tabs button{padding:6px 10px}
+    .noteswrap{flex-direction:column}
+    .nlist{width:auto;flex:0 0 auto;display:flex;gap:6px;overflow-x:auto;border-right:0;
+           border-bottom:1px solid var(--line);padding:8px}
+    .nitem{margin:0;flex:0 0 auto}
+  }
+
+  /* ---- 日间模式 ---- */
+  html.light{
+    --bg:#f5f6f8; --panel:#ffffff; --panel2:#eef1f6; --line:#dce1e9;
+    --fg:#171a20; --dim:#5d6673; --accent:#2f6fe0; --accent2:#7b4de0; --hl:#e2eafb;
+  }
+  html.light body{background:var(--bg)}
+  html.light .lesson.on{border-color:#b9ccf0}
+  html.light button:hover{border-color:#c6d0de;background:#e8edf5}
+  html.light .seek .track{background:#dde2ea}
+  html.light .seek .buf{background:#ccd5e2}
+  html.light .slides{background:#eceff4}
+  html.light .pane img{box-shadow:0 8px 24px rgba(0,0,0,.16)}
+  html.light .seg button.on{background:#d9e6ff;color:#1f4fb0}
+  html.light .slidebar a{color:#2f6fe0}
+  html.light .cue.on .t{color:#2f6fe0}
+  html.light .hint{background:#fff;box-shadow:0 6px 20px rgba(0,0,0,.14)}
+  html.light .quizwrap{background:var(--bg)}
+  html.light ::-webkit-scrollbar-thumb{background:#c7cfdb}
+  html.light ::-webkit-scrollbar-thumb:hover{background:#b3bdcc}
 </style>
 </head>
 <body>
+<div id="nav">
+  <span class="nbrand">现代仪器分析技术<small id="sub">课程录音 · 字幕 · 习题</small></span>
+  <div class="tabs"><button id="tabCourse" class="on">课程</button><button id="tabQuiz">做题</button><button id="tabNotes">讲义</button></div>
+  <span class="sp"></span>
+  <button id="themeBtn" class="navbtn" title="切换日间 / 夜间">☀ 日间</button>
+</div>
 <div class="wrap">
   <aside>
-    <div class="tabs"><button id="tabCourse" class="on">课程</button><button id="tabQuiz">做题</button></div>
-    <div class="brand">现代仪器分析技术<small id="sub">课程录音 · 字幕</small></div>
     <div class="lessons" id="lessons"></div>
     <div class="foot" id="foot"></div>
   </aside>
@@ -174,7 +238,14 @@
     </div>
   </main>
 </div>
-<div class="quizwrap" id="quizwrap"><iframe id="quizframe" src="about:blank" title="习题"></iframe><button class="quizback" id="quizback">← 返回课程</button></div>
+<div class="quizwrap" id="quizwrap"><iframe id="quizframe" src="about:blank" title="习题"></iframe></div>
+<div class="noteswrap" id="noteswrap">
+  <div class="nlist" id="nitems"></div>
+  <div class="nview">
+    <div class="nbar"><span id="ntitle">第一课 讲义</span><a id="nopen" href="#" target="_blank" rel="noreferrer">新窗口打开 ↗</a></div>
+    <iframe id="notesframe" src="about:blank" title="讲义"></iframe>
+  </div>
+</div>
 <div class="lb" id="lb"><img id="lbImg" alt="课件"></div>
 <div class="hint" id="hint"><span id="hintText"></span><button id="hintGo">继续</button><button id="hintX">×</button></div>
 
@@ -549,24 +620,87 @@
     if (au.readyState >= 1) go();
     else au.addEventListener("loadedmetadata", go, { once: true });
   }
-  /* ---- 课程 / 做题 切换 ---- */
+  /* ---- 课程 / 做题 / 讲义 切换 + 日间模式 ---- */
   {
-    const qw = $("quizwrap"), qf = $("quizframe");
-    let loaded = false;
-    const switchTab = (t) => {
-      const isQuiz = t === "quiz";
-      qw.classList.toggle("on", isQuiz);
-      $("tabCourse").classList.toggle("on", !isQuiz);
-      $("tabQuiz").classList.toggle("on", isQuiz);
-      if (isQuiz) {
-        if (!loaded) { qf.src = "quiz.html"; loaded = true; }
-        if (!au.paused) au.pause();
-      }
+    const qw = $("quizwrap"), qf = $("quizframe"), nw = $("noteswrap"), nf = $("notesframe");
+    const TABS = { course: $("tabCourse"), quiz: $("tabQuiz"), notes: $("tabNotes") };
+    const NAME = ["一", "二", "三", "四", "五", "六", "七"];
+    const NOTES = NAME.map(n => ({ name: "第" + n + "课", file: "讲义/第" + n + "课-讲义.pdf" }));
+    let qLoaded = false, notesBuilt = false;
+
+    const paintQuiz = () => {
+      try {
+        if (qf.contentWindow && qf.contentWindow.__applyTheme) qf.contentWindow.__applyTheme();
+      } catch (e) {}
     };
-    $("tabCourse").onclick = () => switchTab("course");
-    $("tabQuiz").onclick = () => switchTab("quiz");
-    $("quizback").onclick = () => switchTab("course");
-    if (new URLSearchParams(location.search).get("tab") === "quiz") switchTab("quiz");
+
+    const applyTheme = (t) => {
+      const light = t === "light";
+      document.documentElement.classList.toggle("light", light);
+      try { localStorage.setItem("theme", t); } catch (e) {}
+      $("themeBtn").textContent = light ? "☾ 夜间" : "☀ 日间";
+      paintQuiz();
+    };
+
+    const buildNotes = () => {
+      if (notesBuilt) return;
+      notesBuilt = true;
+      NOTES.forEach((x, i) => {
+        const b = document.createElement("div");
+        b.className = "nitem" + (i === 0 ? " on" : "");
+        b.textContent = x.name + " 讲义";
+        b.onclick = () => {
+          $("nitems").querySelectorAll(".nitem").forEach(el => el.classList.remove("on"));
+          b.classList.add("on");
+          $("ntitle").textContent = x.name + " 讲义";
+          $("nopen").href = x.file;
+          nf.src = x.file;
+        };
+        $("nitems").appendChild(b);
+      });
+      $("ntitle").textContent = NOTES[0].name + " 讲义";
+      $("nopen").href = NOTES[0].file;
+      nf.src = NOTES[0].file;
+    };
+
+    const switchTab = (t) => {
+      const isQuiz = t === "quiz", isNotes = t === "notes";
+      qw.classList.toggle("on", isQuiz);
+      nw.classList.toggle("on", isNotes);
+      Object.keys(TABS).forEach(k => TABS[k].classList.toggle("on", k === t));
+      if (isQuiz) {
+        if (!qLoaded) {
+          qLoaded = true;
+          qf.addEventListener("load", () => {
+            try {
+              const d = qf.contentDocument, st = d.createElement("style");
+              st.textContent = ".brand{display:none!important}.top{padding:10px 18px 6px}";
+              d.head.appendChild(st);
+            } catch (e) {}
+            paintQuiz();
+          });
+          qf.src = "quiz.html";
+        }
+        paintQuiz();
+      }
+      if (isNotes) buildNotes();
+      if ((isQuiz || isNotes) && !au.paused) au.pause();
+    };
+
+    TABS.course.onclick = () => switchTab("course");
+    TABS.quiz.onclick = () => switchTab("quiz");
+    TABS.notes.onclick = () => switchTab("notes");
+    $("themeBtn").onclick = () => applyTheme(document.documentElement.classList.contains("light") ? "dark" : "light");
+    window.addEventListener("storage", e => { if (e.key === "theme") applyTheme(e.newValue === "light" ? "light" : "dark"); });
+
+    const tp = new URLSearchParams(location.search).get("theme");
+    let saved = "dark";
+    if (tp === "light" || tp === "dark") saved = tp;
+    else { try { saved = localStorage.getItem("theme") === "light" ? "light" : "dark"; } catch (e) {} }
+    applyTheme(saved);
+
+    const want = new URLSearchParams(location.search).get("tab");
+    if (want === "quiz" || want === "notes") switchTab(want);
   }
 
 })();

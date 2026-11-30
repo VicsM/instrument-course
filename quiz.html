@@ -176,10 +176,26 @@ kbd{display:inline-block;padding:1px 6px;border:1px solid var(--line);border-bot
   .score-big{font-size:44px}
 }
 </style>
-<style>/* dsh-dark */
-html{background:#f5f4f0;filter:invert(1) hue-rotate(180deg)}
-body{background:var(--bg)}
-</style>
+<script>
+(function(){
+  function apply(){
+    var t = 'dark', up = null;
+    try { up = new URLSearchParams(location.search).get('theme'); } catch(e) {}
+    try { t = up || localStorage.getItem('theme') || 'dark'; } catch(e) { if (up) t = up; }
+    var light = t === 'light';
+    document.documentElement.classList.toggle('dsh-light', light);
+    document.documentElement.style.filter = light ? 'none' : 'invert(1) hue-rotate(180deg)';
+    document.documentElement.style.background = light ? '#f5f6f8' : '#0f1115';
+    if (document.body) document.body.style.background = light ? '#f5f6f8' : '';
+  }
+  var st = document.createElement('style');
+  st.textContent = 'html.dsh-light{--bg:#f5f6f8;--card:#fff;--line:#dce1e9;--line2:#e8ebf0;--ink:#171a20;--ink2:#4a5462;--ink3:#6b7480;--acc:#2f6fe0;--acc-bg:#e6eefc;--ok:#1b7f4b;--ok-bg:#e9f7ef;--no:#c92a2a;--no-bg:#fdecec;--multi:#7a4bd0;--multi-bg:#f2ecfd;}';
+  (document.head || document.documentElement).appendChild(st);
+  window.__applyTheme = apply;
+  apply();
+  window.addEventListener('storage', function(e){ if(e.key === 'theme') apply(); });
+})();
+</script>
 </head>
 <body>
 
