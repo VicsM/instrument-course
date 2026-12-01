@@ -172,18 +172,11 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
 </style>
 
 <style>
-/* ---------- 自测模式 ---------- */
-body.selftest .ans-pill { display: none !important; }
-body.selftest li.opt .mk { display: none !important; }
-body.selftest .ana { display: none !important; }
-body.selftest li.opt { cursor: pointer; background: transparent !important; }
-body.selftest li.opt:hover { background: #f4f8ff !important; }
+body.selftest li.opt { cursor: pointer; }
+body.selftest li.opt:hover { background: #f4f8ff; }
 body.selftest li.opt.picked { background: #e8f1ff !important; outline: 2px solid #4b7bd6; outline-offset: -2px; }
 body.revealed li.opt.hit { background: #e7f6ec !important; }
 body.revealed li.opt.miss { background: #fdeceb !important; }
-body.revealed .ans-pill { display: inline-block !important; }
-body.revealed .ana { display: block !important; }
-body.revealed li.opt .mk { display: inline !important; }
 article.q.right { box-shadow: inset 4px 0 0 #2f9e58; }
 article.q.wrong { box-shadow: inset 4px 0 0 #c8402f; }
 #scoreBox { margin: 14px auto 0; max-width: 760px; padding: 12px 16px; border-radius: 10px;
@@ -265,7 +258,7 @@ body.selftest .toolbar #btnQuiz { background: #8a5b1f; border-color: #8a5b1f; }
         <span>作业 52 份</span><span>题目 185 道</span><span>合计 231 分</span>
         <span>已收录答案 185 道</span><span>6 个栏目</span><span>导出 2026-12-01</span>
       </div>
-      <div class="note">本文件按课程“知识点”目录原样归类，题目来自平台原文；答案与解析取自本地习题集，并已按学堂在线平台的判定逐题核对（25 处差异以平台为准）。点击「自测模式」可隐藏答案直接做题，选完点「交卷」看对错与得分。</div>
+      <div class="note">本文件按课程“知识点”目录原样归类，题目来自平台原文；答案与解析取自本地习题集，并已按学堂在线平台的判定逐题核对（25 处差异以平台为准）。点「自测模式」隐藏答案直接做题，选完点「交卷」看对错与正确率。</div>
     </header>
     <div class="toolbar">
       <button id="btnQuiz">自测模式</button>
@@ -3345,9 +3338,13 @@ nm厚表层形貌的信号是()。
 
 
 <script>
-/* ---------- 基础工具 ---------- */
-const qs = (sel, root) => (root || document).querySelectorAll(sel);
-const articles = Array.from(qs('article.q'));
+/* ================= 基础 ================= */
+const qsa = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+const articles = qsa('article.q');
+const pills = () => qsa('.ans-pill');
+const anas = () => qsa('.ana');
+const opts = () => qsa('li.opt');
+
 const keyOf = (li) => {
   const k = li.getAttribute('data-key') || '';
   if (k === 'true') return 'A';
@@ -3355,34 +3352,60 @@ const keyOf = (li) => {
   return k.toUpperCase();
 };
 const ansOf = (art) => (art.getAttribute('data-ans') || '').toUpperCase().replace(/[^A-E]/g, '');
-const picks = new Map();   // qid -> Set(letter)
+const picks = new Map();
 
-/* ---------- 自测模式 ---------- */
+/* ================= 显示/隐藏答案 ================= */
+function hideAnswers() {
+  pills().forEach((x) => { if (x.style.display !== 'none') x.dataset.d0 = x.style.display; x.style.display = 'none'; });
+  anas().forEach((x) => { if (x.style.display !== 'none') x.dataset.d0 = x.style.display; x.style.display = 'none'; });
+  opts().forEach((li) => {
+    if (li.classList.contains('ok') || li.classList.contains('bad')) {
+      li.dataset.was = (li.dataset.was || '') + (li.classList.contains('ok') ? ' ok' : '') + (li.classList.contains('bad') ? ' bad' : '');
+      li.classList.remove('ok', 'bad');
+    }
+  });
+  qsa('.mk').forEach((m) => { if (m.style.display !== 'none') m.dataset.d0 = m.style.display; m.style.display = 'none'; });
+}
+function showAnswers() {
+  pills().forEach((x) => { x.style.display = x.dataset.d0 || ''; });
+  anas().forEach((x) => { x.style.display = x.dataset.d0 || ''; });
+  opts().forEach((li) => {
+    if (li.dataset.was) {
+      li.dataset.was.split(/\s+/).filter(Boolean).forEach((c) => li.classList.add(c));
+      delete li.dataset.was;
+    }
+  });
+  qsa('.mk').forEach((m) => { m.style.display = m.dataset.d0 || ''; });
+}
+
+/* ================= 自测 ================= */
 let quizOn = false;
 const btnQuiz = document.getElementById('btnQuiz');
 const btnAna = document.getElementById('btnAna');
+const scoreBox = document.getElementById('scoreBox');
 
-function clearQuizMarks() {
-  articles.forEach((art) => {
-    art.classList.remove('right', 'wrong', 'checked');
-    qs('li.opt', art).forEach((li) => li.classList.remove('picked', 'hit', 'miss'));
-  });
+function clearPicks() {
+  opts().forEach((li) => li.classList.remove('picked', 'hit', 'miss'));
   picks.clear();
+  articles.forEach((art) => art.classList.remove('right', 'wrong', 'checked'));
   document.body.classList.remove('revealed');
+  scoreBox.style.display = 'none';
 }
 
 function toggleQuiz() {
   quizOn = !quizOn;
-  document.body.classList.toggle('selftest', quizOn);
   btnQuiz.textContent = quizOn ? '退出自测' : '自测模式';
-  if (!quizOn) clearQuizMarks();
   if (quizOn) {
-    clearQuizMarks();
+    clearPicks();
+    hideAnswers();
     window.scrollTo({ top: 0 });
+  } else {
+    clearPicks();
+    showAnswers();
   }
 }
 
-qs('li.opt').forEach((li) => {
+opts().forEach((li) => {
   li.addEventListener('click', () => {
     if (!quizOn) return;
     const art = li.closest('article.q');
@@ -3392,16 +3415,15 @@ qs('li.opt').forEach((li) => {
     const set = picks.get(qid) || new Set();
     const k = keyOf(li);
     if (type === 'MultipleChoice') {
-      if (set.has(k)) { set.delete(k); li.classList.remove('picked'); }
-      else { set.add(k); li.classList.add('picked'); }
+      set.has(k) ? (set.delete(k), li.classList.remove('picked')) : (set.add(k), li.classList.add('picked'));
+    } else if (set.has(k)) {
+      set.delete(k);
+      li.classList.remove('picked');
     } else {
-      if (set.has(k)) { set.delete(k); li.classList.remove('picked'); }
-      else {
-        set.clear();
-        qs('li.opt', art).forEach((x) => x.classList.remove('picked'));
-        set.add(k);
-        li.classList.add('picked');
-      }
+      set.clear();
+      qsa('li.opt', art).forEach((x) => x.classList.remove('picked'));
+      set.add(k);
+      li.classList.add('picked');
     }
     picks.set(qid, set);
   });
@@ -3409,48 +3431,51 @@ qs('li.opt').forEach((li) => {
 
 function grade() {
   if (!quizOn) return;
-  let total = 0, right = 0, answered = 0;
+  let right = 0, answered = 0;
   articles.forEach((art) => {
-    const qid = art.getAttribute('data-qid');
     const ans = ansOf(art);
-    const picked = picks.get(qid) || new Set();
+    const picked = picks.get(art.getAttribute('data-qid')) || new Set();
     const has = picked.size > 0;
     art.classList.add('checked');
-    if (has) { answered += 1; total += 1; }
-    const ok = has && ans && [...picked].sort().join('') === [...ans].sort().join('');
-    if (ok) { right += 1; art.classList.add('right'); }
-    else if (has) art.classList.add('wrong');
-    qs('li.opt', art).forEach((li) => {
+    if (!has) return;
+    answered += 1;
+    const ok = ans && [...picked].sort().join('') === [...ans].sort().join('');
+    art.classList.add(ok ? 'right' : 'wrong');
+    if (ok) right += 1;
+    qsa('li.opt', art).forEach((li) => {
       const k = keyOf(li);
-      const isAns = ans.includes(k);
-      const isPick = picked.has(k);
-      if (isAns) li.classList.add('hit');
-      else if (isPick) li.classList.add('miss');
+      if (ans.includes(k)) li.classList.add('hit');
+      else if (picked.has(k)) li.classList.add('miss');
       li.classList.remove('picked');
     });
   });
+  showAnswers();
   document.body.classList.add('revealed');
-  const box = document.getElementById('scoreBox');
-  const rate = total ? Math.round((right / total) * 100) : 0;
-  box.innerHTML = '已作答 <b>' + answered + '</b> / ' + articles.length +
+  if (!answered) {
+    scoreBox.innerHTML = '还没有作答，先选几个题再交卷吧。';
+    scoreBox.style.display = 'block';
+    return;
+  }
+  const rate = Math.round((right / answered) * 100);
+  scoreBox.innerHTML = '已作答 <b>' + answered + '</b> / ' + articles.length +
     ' 题　答对 <b>' + right + '</b> 题　正确率 <b>' + rate + '%</b>';
-  box.style.display = 'block';
-  box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  scoreBox.style.display = 'block';
+  scoreBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 document.getElementById('btnGrade').addEventListener('click', grade);
 document.getElementById('btnReset').addEventListener('click', () => {
-  clearQuizMarks();
-  document.getElementById('scoreBox').style.display = 'none';
+  clearPicks();
+  if (quizOn) hideAnswers();
   window.scrollTo({ top: 0 });
 });
 
-/* ---------- 工具栏 ---------- */
+/* ================= 工具栏 ================= */
 btnQuiz.addEventListener('click', toggleQuiz);
 let anaOpen = true;
 btnAna.addEventListener('click', (ev) => {
   anaOpen = !anaOpen;
-  qs('.ana').forEach((x) => { x.style.display = anaOpen ? '' : 'none'; });
+  anas().forEach((x) => { x.style.display = anaOpen ? (x.dataset.d0 || '') : 'none'; });
   ev.target.textContent = anaOpen ? '收起解析' : '展开解析';
 });
 document.getElementById('btnTop').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
