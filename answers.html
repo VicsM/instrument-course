@@ -3385,7 +3385,7 @@ const btnAna = document.getElementById('btnAna');
 const scoreBox = document.getElementById('scoreBox');
 
 function clearPicks() {
-  opts().forEach((li) => li.classList.remove('picked', 'hit', 'miss'));
+  opts().forEach((li) => { li.classList.remove('picked', 'hit', 'miss'); li.style.background = ''; li.style.outline = ''; });
   picks.clear();
   articles.forEach((art) => art.classList.remove('right', 'wrong', 'checked'));
   document.body.classList.remove('revealed');
@@ -3405,29 +3405,35 @@ function toggleQuiz() {
   }
 }
 
-opts().forEach((li) => {
-  li.addEventListener('click', () => {
-    if (!quizOn) return;
-    const art = li.closest('article.q');
-    if (!art || art.classList.contains('checked')) return;
-    const qid = art.getAttribute('data-qid');
-    const type = art.getAttribute('data-type');
-    const set = picks.get(qid) || new Set();
-    const k = keyOf(li);
-    if (type === 'MultipleChoice') {
-      set.has(k) ? (set.delete(k), li.classList.remove('picked')) : (set.add(k), li.classList.add('picked'));
-    } else if (set.has(k)) {
-      set.delete(k);
-      li.classList.remove('picked');
-    } else {
-      set.clear();
-      qsa('li.opt', art).forEach((x) => x.classList.remove('picked'));
-      set.add(k);
-      li.classList.add('picked');
-    }
-    picks.set(qid, set);
-  });
-});
+function markPicked(li, on) {
+  li.classList.toggle('picked', on);
+  li.style.background = on ? '#e8f1ff' : '';
+  li.style.outline = on ? '2px solid #4b7bd6' : '';
+  li.style.outlineOffset = on ? '-2px' : '';
+}
+document.addEventListener('click', (ev) => {
+  if (!quizOn) return;
+  const li = ev.target && ev.target.closest ? ev.target.closest('li.opt') : null;
+  if (!li) return;
+  const art = li.closest('article.q');
+  if (!art || art.classList.contains('checked')) return;
+  ev.preventDefault();
+  const qid = art.getAttribute('data-qid');
+  const type = art.getAttribute('data-type');
+  const set = picks.get(qid) || new Set();
+  const k = keyOf(li);
+  if (type === 'MultipleChoice') {
+    if (set.has(k)) { set.delete(k); markPicked(li, false); }
+    else { set.add(k); markPicked(li, true); }
+  } else if (set.has(k)) {
+    set.delete(k); markPicked(li, false);
+  } else {
+    set.clear();
+    qsa('li.opt', art).forEach((x) => markPicked(x, false));
+    set.add(k); markPicked(li, true);
+  }
+  picks.set(qid, set);
+}, true);
 
 function grade() {
   if (!quizOn) return;
