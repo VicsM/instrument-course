@@ -170,59 +170,30 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
   .hero h1{font-size:24px}
 }
 </style>
+
+<style>
+/* ---------- 自测模式 ---------- */
+body.selftest .ans-pill { display: none !important; }
+body.selftest li.opt .mk { display: none !important; }
+body.selftest .ana { display: none !important; }
+body.selftest li.opt { cursor: pointer; background: transparent !important; }
+body.selftest li.opt:hover { background: #f4f8ff !important; }
+body.selftest li.opt.picked { background: #e8f1ff !important; outline: 2px solid #4b7bd6; outline-offset: -2px; }
+body.revealed li.opt.hit { background: #e7f6ec !important; }
+body.revealed li.opt.miss { background: #fdeceb !important; }
+body.revealed .ans-pill { display: inline-block !important; }
+body.revealed .ana { display: block !important; }
+body.revealed li.opt .mk { display: inline !important; }
+article.q.right { box-shadow: inset 4px 0 0 #2f9e58; }
+article.q.wrong { box-shadow: inset 4px 0 0 #c8402f; }
+#scoreBox { margin: 14px auto 0; max-width: 760px; padding: 12px 16px; border-radius: 10px;
+  background: #fffdf5; border: 1px solid #e8dcc2; font-size: 15px; text-align: center; }
+#scoreBox b { color: #1f6f45; font-size: 18px; }
+.toolbar #btnQuiz { background: #1f6f45; color: #fff; border-color: #1f6f45; }
+body.selftest .toolbar #btnQuiz { background: #8a5b1f; border-color: #8a5b1f; }
+</style>
 </head>
 <body>
-<button id="fab" title="打开错误答案反馈框">✎ 反馈 <b id="fabCount">0</b></button>
-
-<aside id="fbPanel" aria-label="错误答案反馈">
-  <div class="fb-head"><h3>错误答案反馈 · 已记录 <b id="fbCount2">0</b> 条</h3>
-    <button class="x" id="fbClose" title="关闭">×</button></div>
-  <div class="fb-tabs">
-    <button data-tab="list" class="on">已记录</button>
-    <button data-tab="bulk">批量 / 导出</button>
-    <button data-tab="help">调用说明</button>
-  </div>
-  <div class="fb-body">
-    <div class="fb-pane on" id="pane-list">
-      <p class="hint">在学堂在线做题时，如果本题答案被判错，把它填进来：题号 + 平台给出的正确答案。记录会保存在本浏览器（localStorage），刷新不丢失；导出 JSON 可长期备份。</p>
-      <div id="fbRows"><div class="fb-empty">还没有记录。下方新增一条，或点题目右侧的“反馈”。</div></div>
-      <form class="fb-form" id="fbForm" autocomplete="off">
-        <input id="fbQid" placeholder="题号，如 14-12" required>
-        <input id="fbAns" placeholder="正确答案，如 A 或 ABC" required>
-        <textarea id="fbNote" placeholder="备注（可选）：平台判错的原因 / 原答案 / 日期"></textarea>
-        <button type="submit">保存这条更正</button>
-      </form>
-    </div>
-    <div class="fb-pane" id="pane-bulk">
-      <p class="hint">批量格式（二选一）：<br>
-      JSON 数组：<code>[{"qid":"14-12","answer":"A","note":"..."}]</code><br>
-      或每行一条：<code>14-12 A 备注</code></p>
-      <textarea id="fbJson" spellcheck="false"></textarea>
-      <div class="fb-btns">
-        <button class="primary" id="fbApply">应用文本</button>
-        <button id="fbExport">导出到文本</button>
-        <button id="fbCopy">复制</button>
-        <button id="fbDownload">下载 JSON</button>
-        <button id="fbClear">清空全部</button>
-      </div>
-      <p id="fbMsg"></p>
-    </div>
-    <div class="fb-pane" id="pane-help">
-      <p class="hint">页面暴露了 <code>window.XT</code>，可直接在控制台或地址栏 <code>javascript:</code> 里调用（无需打开面板）：</p>
-      <p class="hint">
-        <code>XT.apply([{qid:'14-12',answer:'A',note:'平台判错'}])</code> — 批量写入<br>
-        <code>XT.export()</code> — 返回 JSON 字符串<br>
-        <code>XT.list()</code> — 返回当前记录数组<br>
-        <code>XT.remove('14-12')</code> / <code>XT.clear()</code><br>
-        <code>XT.open()</code> / <code>XT.close()</code><br>
-        <code>XT.push()</code> — 若本机 127.0.0.1:18765 在跑，POST 一份 JSON 过去
-      </p>
-      <p class="hint">也支持用 URL 直接带更正：<code>…html#fb=&lt;base64(JSON)&gt;</code>，打开即应用。</p>
-      <p class="hint">存储键：<code>xt_corr_v1</code>；记录结构：<code>{qid, answer, note, ts}</code>。</p>
-    </div>
-  </div>
-</aside>
-
 <div class="wrap">
   <nav class="side">
     <h4>目录 · 52 份 / 185 题</h4>
@@ -294,13 +265,17 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
         <span>作业 52 份</span><span>题目 185 道</span><span>合计 231 分</span>
         <span>已收录答案 185 道</span><span>6 个栏目</span><span>导出 2026-12-01</span>
       </div>
-      <div class="note">本文件按课程“知识点”目录原样归类，题目来自平台原文；答案与解析取自本地习题集（184 道），并保留可更正的反馈层。若平台判定某题答案有误，用右下角“反馈”记录平台给出的正确答案，页面立即改为以更正为准。</div>
+      <div class="note">本文件按课程“知识点”目录原样归类，题目来自平台原文；答案与解析取自本地习题集，并已按学堂在线平台的判定逐题核对（25 处差异以平台为准）。点击「自测模式」可隐藏答案直接做题，选完点「交卷」看对错与得分。</div>
     </header>
     <div class="toolbar">
+      <button id="btnQuiz">自测模式</button>
       <button id="btnAna">收起解析</button>
+      <button id="btnGrade">交卷</button>
+      <button id="btnReset">重做</button>
       <button id="btnTop">回到顶部</button>
-      <button id="btnOpenFb">打开反馈框</button>
+      
     </div>
+    <div id="scoreBox" style="display:none"></div>
     
 <section class="chapter" id="ch-1">
   <div class="ch-head"><span class="ch-no">第一章</span><h2>X射线衍射</h2>
@@ -318,7 +293,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>D</b>　管电压</span></span>
-    <button class="fb-mini" data-qid="01-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>连续X射线的短波限与什么有关？</p></div></div>
   
@@ -331,7 +306,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>C</b>　阳极靶物质的原子能结构</span></span>
-    <button class="fb-mini" data-qid="01-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>特征X射线的波长取决于</p></div></div>
   
@@ -344,7 +319,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　λKα2&gt;λKα1&gt;λKβ</span></span>
-    <button class="fb-mini" data-qid="01-3" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p><span style=";font-family:&#39;Times New Roman&#39;;font-size:16px">K</span><sub><span style=";font-family:&#39;Times New Roman&#39;;font-size:16px;vertical-align:sub">α1</span></sub><span style=";font-family:&#39;Times New Roman&#39;;font-size:16px">.</span><span style=";font-family:&#39;Times New Roman&#39;;font-size:16px">K</span><sub><span style=";font-family:&#39;Times New Roman&#39;;font-size:16px;vertical-align:sub">α2</span></sub><span style=";font-family:&#39;Times New Roman&#39;;font-size:16px"><span style="font-family:宋体">与</span></span><span style=";font-family:&#39;Times New Roman&#39;;font-size:16px">K</span><sub><span style=";font-family:&#39;Times New Roman&#39;;font-size:16px;vertical-align:sub">β</span></sub><span style=";font-family:&#39;Times New Roman&#39;;font-size:16px"><span style="font-family:宋体">三者的波长关系是</span></span></p></div></div>
   
@@ -357,7 +332,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">多选</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>ABC</b>　管电流；靶原子序数；管电压</span></span>
-    <button class="fb-mini" data-qid="01-4" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p><span style="color: #606266; background-color: #F5F7FA;">连续X射线的总强度取决于</span></p></div></div>
   
@@ -378,7 +353,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="02-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"> 
   衍射现象与晶体的有序结构有关,即衍射花样规律性反映了晶体结构的规律性。()</div>
@@ -392,7 +367,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　错误</span></span>
-    <button class="fb-mini" data-qid="02-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"> 
   布拉格方程仅是X射线在晶体产生衍射的充分必要条件。()</div>
@@ -406,7 +381,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="02-3" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"> 
   衍射线的方向与晶胞大小和形状有关。()</div>
@@ -420,7 +395,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="02-4" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>&nbsp;简化布拉格方程还将晶面(hkl)的任何级衍射均简化为衍射面hkl的一级衍射。</p></div></div>
   
@@ -441,7 +416,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="03-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"> 
   样品的粒度、厚度、择优取向特性、表面平整程度等方面都会影响XRD的检测结果。()</div>
@@ -455,7 +430,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="03-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"> 
   连续扫描速度快,有利于快速了解样品的衍射峰,进行物相的定性分析。()</div>
@@ -469,7 +444,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="03-3" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"> 
   步进扫描速度慢,精度高,有利于进行物相的定量分析与晶体结构参数的分析。()</div>
@@ -483,7 +458,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　错误</span></span>
-    <button class="fb-mini" data-qid="03-4" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"> 
   衍射仪工作时,平面试样和探测器始终以2θ:θ的速比同步绕测角仪转动。()</div>
@@ -505,7 +480,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="04-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"> 
    XRD方法所获得的数据中,θ,2θ,HKL,  d<sub>hkl</sub>,均是表示衍射方向的数据。()</div>
@@ -519,7 +494,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="04-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"> 
   峰高强度,积分强度是表示衍射强度的数据。()</div>
@@ -533,7 +508,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="04-3" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"> 
   衍射线强度正比于结构振幅的平方,取决于样品所包含原子的种类及它们在晶胞中的位置。()</div>
@@ -555,7 +530,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="05-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"> 
   一套特定的d-I/I1才代表某一物相,不是一条衍射线代表一个相,某条强线对不上,可否认该相的存在。()</div>
@@ -569,7 +544,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　错误</span></span>
-    <button class="fb-mini" data-qid="05-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"> 
   相对强度数据比d值重要.()</div>
@@ -583,7 +558,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="05-3" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"> 
   XRD物相分析方法具有需要样品少,不受晶粒大小的限制;不损耗样品,可重复使用的特点。()</div>
@@ -605,7 +580,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　错误</span></span>
-    <button class="fb-mini" data-qid="06-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"> 
   多相混合物中,每种物相的衍射线强度与其含量成线性正比关系。()</div>
@@ -619,7 +594,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="06-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"> 
   标准衍射卡片或索引中的某物相的I/Ic值,可以作为定量分析方法K值法中的Kjc。()</div>
@@ -633,7 +608,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="06-3" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem">   K值法可用于任何多相混合物的定量分析(含非晶质相也可),是应用最广泛的方法;()</div>
   
@@ -646,7 +621,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　错误</span></span>
-    <button class="fb-mini" data-qid="06-4" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"> 
   绝热法:不需添加标准物,当物相的衍射峰与刚玉的衍射峰重叠时,更适用;当样品中存在非晶体时,也适用。()</div>
@@ -660,7 +635,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="06-5" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"> 
   内标样的选择原则是:良好的稳定性;不产生K系荧光;衍射峰较少;衍射强度较强;吸收系数与被测物尽量接近;加入量适当(10%~30%)。()
@@ -689,7 +664,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>C</b>　劳埃方程或布拉格方程</span></span>
-    <button class="fb-mini" data-qid="07-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p>决定晶体衍射方向的基本方程有()
 
@@ -704,7 +679,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">多选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>ABCD</b>　X射线管；测角仪；辐射探测器；监测记录装置，控制和数据处理系统及其他附属装置</span></span>
-    <button class="fb-mini" data-qid="07-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body">X射线仪的构造包括了：</div></div>
   
@@ -717,7 +692,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">单选</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　连续扫描,步进扫描</span></span>
-    <button class="fb-mini" data-qid="07-3" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p>通常用于物相定性分析用什么扫描方式,用于物相定量分析用什么扫描方式()
 
@@ -732,7 +707,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　在单位时间内通过垂直于X射线传播方向的单位面积上的光子数</span></span>
-    <button class="fb-mini" data-qid="07-4" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p>X射线的强度取决于()
 
@@ -747,7 +722,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　hkl</span></span>
-    <button class="fb-mini" data-qid="07-5" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p>衍射指数的表达方式为()
 
@@ -762,7 +737,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">多选</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>ABC</b>　荧光屏；照相底片；辐射探测器</span></span>
-    <button class="fb-mini" data-qid="07-6" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p>探测X射线的工具有()
 
@@ -777,7 +752,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>D</b>　(A+C)</span></span>
-    <button class="fb-mini" data-qid="07-7" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p>当X射线将某物质原子的K层电子打出去后,L层电子回迁K层,多余能量将另一个L层电子打出核外,这整个过程将产生()
 
@@ -792,7 +767,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">单选</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　Kβ</span></span>
-    <button class="fb-mini" data-qid="07-8" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p>M层电子回迁到K层后,多余的能量放出的特征X射线称()
 
@@ -807,7 +782,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">单选</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>C</b>　阳极靶物质的原子能结构</span></span>
-    <button class="fb-mini" data-qid="07-9" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p>特征X射线的波长取决于()
 
@@ -822,7 +797,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">单选</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　晶胞形状及大小,质点的种类及位置</span></span>
-    <button class="fb-mini" data-qid="07-10" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p>当X射线通过晶体时,产生特定的衍射图形,对应一系列特定的面间距d和相对强度I/I1值。其中d与(
         )有关,I/I1值与(
@@ -852,7 +827,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="08-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p><span style=";font-family:宋体;font-size:16px">电磁透镜的像差包括：球差、像散和色差。</span></p><p><br/></p></div></div>
   
@@ -873,7 +848,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="09-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p><span style=";font-family:宋体;font-size:16px">场发射电子枪是目前亮度最高的电子枪。</span></p></div></div>
   
@@ -894,7 +869,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="10-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p><span style=";font-family:宋体;font-size:16px">中间镜的作用：一个是控制电镜总放大倍数，另一个是选择成像或衍射模式。</span></p></div></div>
   
@@ -915,7 +890,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">多选</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>ABCD</b>　恒高度模式；隧道电流谱模式；恒电流模式；操纵模式</span></span>
-    <button class="fb-mini" data-qid="11-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p> 
   扫描隧道显微镜的工作模式包括()
@@ -931,7 +906,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　错误</span></span>
-    <button class="fb-mini" data-qid="11-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"> 扫描隧道显微镜可获得绝缘体、半导体、导体表面的原子级分辨图像;还可测量、分析样品表面纳米级力学性质。()
 
@@ -946,7 +921,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="11-3" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"> STM是基于电子的隧穿效应来探测样品表面的原子排布形貌的。(  )
 
@@ -969,7 +944,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">多选</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>ABCD</b>　样品的表面形貌；样品的表面摩擦性能；样品的表面粘弹性；样品的表面化学</span></span>
-    <button class="fb-mini" data-qid="12-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p> 
   原子力显微镜可以用于研究()
@@ -985,7 +960,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　错误</span></span>
-    <button class="fb-mini" data-qid="12-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"> 接触模式适合软样品的表面形貌分析。()
 
@@ -1000,7 +975,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="12-3" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"> 轻敲模式通过测量悬臂梁的振动的振幅和相位变化来获得样品表面的形貌和相图。(  )
 
@@ -1027,7 +1002,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">单选</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　物镜</span></span>
-    <button class="fb-mini" data-qid="13-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p>成像系统的分辨率主要由()决定。
 
@@ -1042,7 +1017,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;border:1px soli
     <span class="chip">单选</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>D</b>　背散射电子</span></span>
-    <button class="fb-mini" data-qid="13-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p>电子束与固体样品相互作用产生的物理信号中可用于分析200
 nm厚表层形貌的信号是()。
@@ -1058,7 +1033,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">多选</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>ABC</b>　照明系统；成像系统；观察和记录系统</span></span>
-    <button class="fb-mini" data-qid="13-3" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p>透射电镜的电子光学部分包括哪几部分?()
 
@@ -1073,7 +1048,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">多选</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>ABCD</b>　二次电子；背散射电子；特征X射线；俄歇电子</span></span>
-    <button class="fb-mini" data-qid="13-4" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p>高能电子束和固体样品作用时,会产生以下哪些信号()
 
@@ -1088,7 +1063,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="13-5" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem">电子在电磁透镜中作螺旋近轴运动。()
 
@@ -1103,7 +1078,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="13-6" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem">TEM成像系统可以实现两种成像操作:一种是试样形貌观察,另一种是电子衍射分析。()
 
@@ -1118,7 +1093,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="13-7" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem">在透射电镜中,产生这种差异的主要原因是振幅差和相位差,与之相对应的衬度分别称为振幅衬度和相位衬度。()
 
@@ -1133,7 +1108,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　错误</span></span>
-    <button class="fb-mini" data-qid="13-8" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem">扫描电子显微镜的加速电压大小与二次电子像分辨率无关。()
 
@@ -1148,7 +1123,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　错误</span></span>
-    <button class="fb-mini" data-qid="13-9" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem">背散射电子像与二次电子像相比,背散射电子相景深大,所获得的图像的立体感强。()
 
@@ -1163,7 +1138,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="13-10" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem">波谱仪和能谱仪可以对样品进行化学成分分析。(
  )
@@ -1192,7 +1167,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>D</b>　迈克尔逊干涉仪</span></span>
-    <button class="fb-mini" data-qid="14-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p>傅里叶变换红外分光光度计的色散原件是()
 
@@ -1207,7 +1182,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　分子吸收光谱</span></span>
-    <button class="fb-mini" data-qid="14-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p>红外光谱是()
 
@@ -1222,7 +1197,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　吸收光子的能量越大</span></span>
-    <button class="fb-mini" data-qid="14-3" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p>当红外光激发分子振动能级跃迁时,化学键越强,则()
 
@@ -1237,7 +1212,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>C</b>　CO2分子中O=C=O对称伸缩振动</span></span>
-    <button class="fb-mini" data-qid="14-4" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p>在下面各种振动模式中,不产生红外吸收的是()
 
@@ -1252,7 +1227,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>D</b>　N2</span></span>
-    <button class="fb-mini" data-qid="14-5" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p>下面四种气体,不吸收红外光的是()
 
@@ -1267,7 +1242,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>C</b>　分子散射光谱</span></span>
-    <button class="fb-mini" data-qid="14-6" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p>拉曼光谱是()
 
@@ -1282,7 +1257,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>C</b>　被激发光照明的分子数</span></span>
-    <button class="fb-mini" data-qid="14-7" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p>拉曼散射强度正比于()
 
@@ -1297,7 +1272,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>C</b>　强度正比于诱导跃迁偶极矩的变化</span></span>
-    <button class="fb-mini" data-qid="14-8" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p>相对于红外光谱,以下哪项是拉曼光谱的自身优势()
 
@@ -1312,7 +1287,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　元素成分</span></span>
-    <button class="fb-mini" data-qid="14-9" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p>下面哪项信息是拉曼光谱不能分析的()
 
@@ -1327,7 +1302,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　张力</span></span>
-    <button class="fb-mini" data-qid="14-10" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p>拉曼峰位变化反映的是()
 
@@ -1342,7 +1317,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　1-氯丙烷</span></span>
-    <button class="fb-mini" data-qid="14-11" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p>萘及其衍生物在以下溶剂中能产生最大荧光的溶剂是()
 </p></div>
@@ -1356,7 +1331,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　［图］</span></span>
-    <button class="fb-mini" data-qid="14-12" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p>下列化合物荧光量子产率最大的是(  )
 </p></div>
@@ -1370,7 +1345,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　波长长的光线</span></span>
-    <button class="fb-mini" data-qid="14-13" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p>所谓荧光,即指某些物质经入射光照射后,吸收了入射光的能量,从而辐射出比入射光()
 </p></div>
@@ -1384,7 +1359,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>D</b>　100:4.4</span></span>
-    <button class="fb-mini" data-qid="14-14" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p>在丁烷的质谱图中,M对(M+1)的比例是()  
 </p></div>
@@ -1398,7 +1373,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　C6H5NO2</span></span>
-    <button class="fb-mini" data-qid="14-15" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p>下列化合物含 C. H或O. N,试指出哪一种化合物的分子离子峰为奇数?()  
 
@@ -1413,7 +1388,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>C</b>　胺</span></span>
-    <button class="fb-mini" data-qid="14-16" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p>某化合物的质谱图上出现m/z 31的强峰, 则该化合物不可能为()
 
@@ -1428,7 +1403,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　苯 &gt; 共轭烯烃 &gt; 酮 &gt; 醇</span></span>
-    <button class="fb-mini" data-qid="14-17" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p>按分子离子的稳定性排列下面的化合物次序应为()  
 
@@ -1443,7 +1418,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>C</b>　m/z 43</span></span>
-    <button class="fb-mini" data-qid="14-18" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p>化合物在质谱图上出现的主要强峰是()
 
@@ -1458,7 +1433,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>C</b>　吸收峰的位置</span></span>
-    <button class="fb-mini" data-qid="14-19" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p>紫外-可见光谱的产生是由外层价电子能级跃迁所致,其能级差的大小决定了()
 
@@ -1473,7 +1448,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　水</span></span>
-    <button class="fb-mini" data-qid="14-20" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p>π→π*跃迁的吸收峰在下列哪种溶剂中测量,其最大吸收波长最大的是()
 
@@ -1501,7 +1476,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　错误</span></span>
-    <button class="fb-mini" data-qid="15-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>H和He可以通过俄歇电子能谱（AES）进行检测。&nbsp;</p></div></div>
   
@@ -1514,7 +1489,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="15-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>俄歇电子可以用KLL、LMM、MNN或者MNO等三个电子能级的能级符号来表示。</p></div></div>
   
@@ -1527,7 +1502,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　错误</span></span>
-    <button class="fb-mini" data-qid="15-3" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>俄歇电子能谱中，元素的含量和微分谱中的峰-峰高度成正比。</p></div></div>
   
@@ -1548,7 +1523,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="16-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>与XPS相比，俄歇电子能谱就有空间分辨率高的优点。</p></div></div>
   
@@ -1561,7 +1536,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="16-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>通常俄歇电子能谱的化学位移要比XPS的化学位移大，更适合表征化学环境的作用。</p></div></div>
   
@@ -1582,7 +1557,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　5nm</span></span>
-    <button class="fb-mini" data-qid="17-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>电子能谱主要用于研究样品表面以下≤（&nbsp; &nbsp;）尺度内的表面成分与状态。</p></div></div>
   
@@ -1595,7 +1570,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　X射线光电子能谱分析</span></span>
-    <button class="fb-mini" data-qid="17-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>下列分析方法中，_________适合于对固体表面化学组成进行定性分析。</p></div></div>
   
@@ -1608,7 +1583,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">多选</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>ABCD</b>　AES的空间分辨率高；XPS的能量分辨率高；二者都适于对样品表面的进行化学分析；AES的化学位移通常更大</span></span>
-    <button class="fb-mini" data-qid="17-3" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>X射线光电子能谱分析XPS和俄歇电子能谱AES的异同之处在于</p></div></div>
   
@@ -1621,7 +1596,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">多选</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>C</b>　根据不同离子价态Fe原子的化学位移不同进行区分，随着原子</span></span>
-    <button class="fb-mini" data-qid="17-4" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>若要分辨材料表面或界面上的Fe、FeO、Fe2O3、Fe3O4应采用（ A ）分析方法，如何进行区分</p></div></div>
   <div class="miss-note">平台把本题标为“多选”，但四个选项里只有 C 成立，答案就是单选（该卷标注有误）。</div>
@@ -1634,7 +1609,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">多选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>ABC</b>　表面杂质分布和界面元素分析；表面的腐蚀、钝化、催化、晶间腐蚀、氧化等；固体表面的吸附清洁度粘附物鉴定</span></span>
-    <button class="fb-mini" data-qid="17-5" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>可以采用电子能谱分析的应用包括</p></div></div>
   
@@ -1660,7 +1635,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　错误</span></span>
-    <button class="fb-mini" data-qid="18-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem">参比物是指热稳定性比较弱的物质。(
  )
@@ -1676,7 +1651,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　错误</span></span>
-    <button class="fb-mini" data-qid="18-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem">发热体一般有电阻丝或钨丝,这两种比较常见,炉管材料一般是刚玉比较多。(
  )
@@ -1692,7 +1667,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="18-3" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem">动态气氛的压力.温度和气氛易于控制,实验结果重复性较好。(
  )
@@ -1708,7 +1683,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　错误</span></span>
-    <button class="fb-mini" data-qid="18-4" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem">一般采用精确测定峰面积或峰宽的方法进行定量分析。(
  )
@@ -1724,7 +1699,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="18-5" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem">DTA具有快速.简便等优点,但其缺点是重复性较差,分辨率不够高,热量定量较为复杂。(
  )
@@ -1740,7 +1715,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="18-6" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem">DTG曲线是TG曲线对温度(或时间)的一阶导数。(
  )
@@ -1756,7 +1731,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　错误</span></span>
-    <button class="fb-mini" data-qid="18-7" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem">热重曲线与所用载气的种类及流量无关。(
  )
@@ -1772,7 +1747,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="18-8" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem">升温速率增加,TG法测得试样的分解温度上升。(
  )
@@ -1788,7 +1763,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="18-9" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem">TG分析中,热天平通过检测反馈线圈的电流值来获得试样的质量变化。(
  )
@@ -1804,7 +1779,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">多选</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>ABCD</b>　浮力与对流；挥发物的再冷凝；坩埚与试样反应；坩埚的几何特性</span></span>
-    <button class="fb-mini" data-qid="18-10" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p>影响热重曲线的仪器因素主要有()
 </p></div>
@@ -1831,7 +1806,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>C</b>　1∶2∶1</span></span>
-    <button class="fb-mini" data-qid="19-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>二溴乙烷质谱的分子离子峰M与M+2、M+4的相对强度为</p></div></div>
   
@@ -1852,7 +1827,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　错误</span></span>
-    <button class="fb-mini" data-qid="20-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>样品室材质一般要求耐腐蚀性能要好，耐高温性能也要好。</p></div></div>
   
@@ -1865,7 +1840,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">多选</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>ABCDE</b>　加热系统；温度控制系统；信号放大系统；差热系统；录系统</span></span>
-    <button class="fb-mini" data-qid="20-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>DTA的仪器构造由___________等几部分组成</p></div></div>
   
@@ -1878,7 +1853,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="20-3" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>温度控制系统用于控制测试时的加热条件，如升温速率、温度测试范围等。</p></div></div>
   
@@ -1891,7 +1866,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">多选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>ABC</b>　样品室；试样坩埚；热电偶</span></span>
-    <button class="fb-mini" data-qid="20-4" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>差热系统是整个装置的核心部分，由__________等几部分组成</p></div></div>
   
@@ -1912,7 +1887,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　奇数</span></span>
-    <button class="fb-mini" data-qid="21-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>含奇数个氮原子有机化合物，其分子离子的质荷比值为</p></div></div>
   
@@ -1925,7 +1900,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>C</b>　M-8</span></span>
-    <button class="fb-mini" data-qid="21-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>在通常的质谱条件下，下列哪个碎片峰不可能出现</p></div></div>
   
@@ -1938,7 +1913,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　CH3CH2COOCH2CH2CH3</span></span>
-    <button class="fb-mini" data-qid="21-3" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>某酯（M=116）的质谱图上呈现m/z（丰度）分别为57（100%）、43（27%）和29（57%）的离子峰，试确定其为下述酯中的哪一种。</p></div></div>
   
@@ -1959,7 +1934,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　［图］</span></span>
-    <button class="fb-mini" data-qid="22-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>以下五种类型的电子能级跃迁，需要能量最大的是</p></div></div>
   
@@ -1972,7 +1947,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">多选</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>AD</b>　［图］；［图］</span></span>
-    <button class="fb-mini" data-qid="22-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p><span style=";font-family:&#39;Times New Roman&#39;;font-size:16px"><span style="font-family:Calibri">有两种化合物如下，　以下说法正确的是</span></span></p><p>（1）<img src="data:image/png;base64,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" alt="image.png" width="167" height="40" style="width: 167px; height: 40px;"/></p><p>（2）<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZ8AAAA1CAYAAACeEuaoAAAJcElEQVR4Ae2dC7KkIAxF3Q/rcT+ux/W4H6bwS5AAAWXsvDtVU09FPjmJXEC6e7D4BwIgAAIgAAKdCQyd60N1IAACIAACIGAhPggCEAABEACB7gQgPt2Ro0IQAAEQAAGID2IABEAABECgOwGIT3fkqBAEQAAEQADigxgAARAAARDoTgDi0x05KgQBEAABEID4IAZAAARAAAS6E4D4dEeOCkEABEAABCA+iAEQAAEQAIHuBJ4Vn2W20zRaY4wdhsH7b6wxox2n2c7LbqO71xg7zt1tRoU5Alr9qNWunD9z6eDCE8qwmebFHl0aX4ggJVOfpj70AfFZ7DKP1uxiY8bJzkvokP0e4wuSOx5tqD3zGN4TPzfT3eXLFIpePO9gpmcDRhBb371Vqx+12tUaSeCSIrjMkx33/uro0/z7/fRhMNaJUP2/v+mLJvG5i04O/2InX4ASIuCcewjaOYsy4zVzSlQVzdscIIkKfzxJqx+12tUabuCSIOhmHuM+iDVuIJ2419L+rGYV5y/7olJ8FjsfDhoGG5uF8C6b7XjMkiKzlysfdWxslnTdGx6FeY1NVhVm/zPnWv2o1a7WwASXJMHlGvCacS5bHfHyrDOgpFj5tcMXFeIzn9NRNyORCc8Gf1taywnCJVLyegLxqRmS+HGi8lirH7Xa1RqE4JIi6GYg5wqLsL8grwoSqzlX/fCFYyEUn2c69e3dzP19z+Uca231iMKVQoVLGEukGTpPtPpRq12tUQguKYJEeIrEIyjNFy63vJ+c/cAXBz2R+MgV/qiG/l3FJ6cIvkOlAeHnjWxqoK35e2da/ajVrtYIBZcEQdJX5ISDKYcMlNOrQfDFxbBYfMKdZDntuKqIHLndcenhgSVOElZG2irMG2mtqkuEzTC0bXX/kB+12tUafOCSIkhXSHJ9El8SLWdg+hz4ghIsFJ8ArnQmQussOKP1Mb5kyqHT2vqAYor/6cuU6/tbzml97/mR1qPHrtZgA5cUQTLAbVohKeFcck+qtdI0Wt97z560Xdf9ReJDndQ4Wr7q5o/INDbzbigsheStnEaHZSo51+pHrXa1hh24JAiS5bb0UlmilC2J9DmDjQ1+4Is7xQLxoQoq2/J8r7DkCpmeSmdZflBJ85Y07mfv0epHrXa1Bhq48ATp6khzn5YVH/gi5ous+BAhqNxaHauYv0YDQ7psRkYYsrkm3yQFKVr9qNWu1pADlwRBf4DqPnPY2E+ErMPywnRpn5awhEn6jT40Iz7UCLcPvtFPDCz/Mh0lyOpryeu3QduxVj9qtas1/sAlRZAMUB/o08LyqLjAF5wvMuJDO/Pm6SnXCv96OCohX1DKfFdb9J4Pve95zCZnf41dWv2o1S7/gag5Bhee2tNswvLC5zNMF77D5g3hUx7rb0Jb+CprUtLik13LrKkynYdMUWXTHkvyful9z2PBUCk+Wv2o1a70I5JPBReeUfgstvYTOda5dL6l1SmkH/xwH5oWn9BRQkPk9OgUlU5fc6W15M2V/ePpWv2o1a7WcAMXliDpmB94h51ecnNftuJ9bc8D75dYw86Eln6wJe/ZgOKDb4kPGSVIp3x0evu6ThYj/sCNvR+AXn7UaldryIALSzAUi7Z+gvY50dcS8AXri2+Jj+8o6XTYz9v0gTGW1e8mEDbtu3uyIPz63vSjX0+PUaVf35t2ZQFnbvDbCS4E1pPiUzSLgi8If//kU+JDAkM4JCGBIO0YfCIajzs/AN38qNWu1hgEF5Ygic2qzTtH0QWzHncrfHEAu/1Ni0/w7dCxT+7eSqy+QJ0p056+a5XVJv63jJStHj9qtas1UMCFI/iU+JDBbnK7NnzB+SIjPrRTj65pciVLr7e8J2jJK21nzf3h6Ce6Nbx0G7n0XZhrsFY/arWrJsj8PODi0yDHwbMoG+TuJZH+JreMDV8Q/t5JRnzu08YqZ3kVcodkJCFdNiMBVbGP3v/pXCcMZmz8TfbAStK+UpHh7qsRH8V+DNiqi8/a2NTOxT1iVWzoTES2o3at1E7GezZL+irNvoj4IP3T41ffmBefcNRcAvsqnxy5n96Odw50dCANCDKVjldA2kFPaDCev2aYnErTEn7jjDJuWXr7lh+12uWiqiU2NXNpY0P6C2F/VpdXqy+4+CybABSIT/irorlpZqwr3n6vfOQkMZjGyvSDApDldT+YatZvoT2b5pT8HNmUQYxZ/MlrAefwO6jybf6oH5Xa1RybSrm4OG1jU9dnuEHXMTg142yTP1gaPkwKfbENQj0Ky8W1ZAJRJj6bt63x3lUUw3cNMumlIrLkJtwmTfOm6wnjYR1ZRkc+B0RpefcaPncleAh0+PE+QPp9u9xzM0U6OGFsqvT3A2wIl9Geg8/oA+vPXNzqjdfhRu9nLpI6B/v7MRqxc19iLJkElIvPWs9iJ0/93feMjdNsl9AXy2KXeVpFJw14sbObeXii5o5NrMyIne63131BXPO6EUnYnkjezZzJTnMs8Qg2heKzGa7Lj6cLFcXn8mRsKuLifP0Um3VgfLy/2USFdB3LNtPf+pi9rztjrfZAmS9CDKv4lK0YCcXnqMmJxriJSyAcgzHWjNsLe+LII+v69xi9HY5n/iZHfkyesz1lAEizzpNdfKL1nzcpONDqR612uZBriU3NXOrZnAPls+/Y+hZjjB3Hyc7Fo1lJl6DTF/OYm0VejCrF5ypA5dE+PS6ZOqq0H0Z9lwBik/cN2PBs3k453pUbJ9ZllUF8IpzWHS3qZz0Rw3Hp8wQQm7yLwIZn82YKfe/uZo1lrysgPqFX1tFTy5JdWCDOQeAhAohNHiTY8Gy6pLj3/N47+ILBO8SHOGZbT8dyG4GCk08QQGzybgAbnk3nlH3ps+TbcCA+nm/cvvWS/eleFhyCQBcCiE0eM9jwbPqn7BtiCj4yA/HZvYMA7h+mqLGMAGKT5wQ2PJv/lVL67g3is39a2n0e6fZv/RxA7IN+tztxAQReIeBe5iI242jBJs7l/17dPkYT607Ddv158bnv1KCfH8IyXBgyOO9FALHJkwYbnk2flP2zmv6XMK/brZnBUqRRf1p8cgFcumUwwhWXQKCJAGKTxwc2PJueKW7J0/92GuMLUUFD/rT4FPDBLSAAAiAAAi8QgPi8ABVFggAIgAAIpAlAfNJ8kAoCIAACIPACAYjPC1BRJAiAAAiAQJoAxCfNB6kgAAIgAAIvEID4vAAVRYIACIAACKQJ/ANIM2b9uWDTtgAAAABJRU5ErkJggg==" alt="image.png" width="223" height="31" style="width: 223px; height: 31px;"/></p></div></div>
   
@@ -1985,7 +1960,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">多选</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>AB</b>　［图］；［图］</span></span>
-    <button class="fb-mini" data-qid="22-3" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p><span style="font-family: &#39;Times New Roman&#39;;font-size: 16px">&nbsp;</span><span style=";font-family:&#39;Times New Roman&#39;;font-size:16px"><span style="font-family:Calibri">以下基团或分子中，能产生</span>R<span style="font-family:Calibri">吸收带的是</span></span></p></div></div>
   
@@ -2006,7 +1981,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>C</b>　不移动，且吸光度值降低</span></span>
-    <button class="fb-mini" data-qid="23-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>符合朗伯特-比耳定律的有色溶液稀释时，其最大吸收峰的波长位置</p></div></div>
   
@@ -2019,7 +1994,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　减小、不变、减小</span></span>
-    <button class="fb-mini" data-qid="23-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>在符合朗伯特-比尔定律的范围内，溶液的浓度、最大吸收波长、吸光度三者的关系是</p></div></div>
   
@@ -2032,7 +2007,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>D</b>　消除试剂等非测定物质对入射光吸收的影响</span></span>
-    <button class="fb-mini" data-qid="23-3" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>在紫外可见分光光度法测定中，使用参比溶液的作用是</p></div></div>
   
@@ -2053,7 +2028,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　最长的荧光波长与最长的激发光波长相对应</span></span>
-    <button class="fb-mini" data-qid="24-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>下列说法哪个是错误的？</p></div></div>
   
@@ -2066,7 +2041,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>D</b>　［图］</span></span>
-    <button class="fb-mini" data-qid="24-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>下列化合物，荧光最强、发射荧光最长的是</p></div></div>
   
@@ -2079,7 +2054,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>D</b>　［图］</span></span>
-    <button class="fb-mini" data-qid="24-3" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>下列化合物荧光最强的是</p></div></div>
   
@@ -2100,7 +2075,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　［图］</span></span>
-    <button class="fb-mini" data-qid="25-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p><span style=";font-family:&#39;Times New Roman&#39;;font-size:16px"><span style="font-family:Calibri">单光束荧光光度计的光路图是</span></span></p></div></div>
   
@@ -2113,7 +2088,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">多选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>BD</b>　［图］；［图］</span></span>
-    <button class="fb-mini" data-qid="25-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>下列化合物中可产生荧光的是</p></div></div>
   
@@ -2126,7 +2101,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">多选</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>AC</b>　荧光发射波长永远大于激发波长；荧光光谱形状与激发波长无关</span></span>
-    <button class="fb-mini" data-qid="25-3" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>下列说法正确的是</p></div></div>
   
@@ -2147,7 +2122,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">多选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>ABC</b>　仪器因素；实验条件因素；试样因素</span></span>
-    <button class="fb-mini" data-qid="26-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>影响差热分析的因素有</p></div></div>
   
@@ -2160,7 +2135,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="26-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>差热分析时试样用量不宜过多，试样用量多，会导致峰形扩大和分辨率下降。</p></div></div>
   
@@ -2173,7 +2148,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　错误</span></span>
-    <button class="fb-mini" data-qid="26-3" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>差热分析中，升温速率影响峰的形状、 位置和相邻峰的分辨率，当升温速率增大时，峰位向高温方向迁移，峰形变宽。</p></div></div>
   
@@ -2186,7 +2161,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">多选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>ABC</b>　峰的位置；峰的形状；峰的个数</span></span>
-    <button class="fb-mini" data-qid="26-4" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>DTA曲线提供的信息有</p></div></div>
   
@@ -2207,7 +2182,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">多选</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　光电子</span></span>
-    <button class="fb-mini" data-qid="27-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>电子能谱分析法中收集并用于分析的信号包括</p></div></div>
   <div class="miss-note">平台把本题标为“多选”，但四个选项里只有 B 成立，答案就是单选（该卷标注有误）。</div>
@@ -2220,7 +2195,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">多选</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>BD</b>　光电子；电子束</span></span>
-    <button class="fb-mini" data-qid="27-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p style="box-sizing: border-box; padding: 0px;">X射线光电子能谱中，采用________作为激发源，激发内层电子，产生光电子。</p><p><span class="item-text" style="box-sizing: border-box; display: table-cell; word-break: break-word; color: #606266; font-family: &quot;PingFang Sc&quot;, DIN-Medium, DIN, arial, &quot;Helvetica Neue&quot;, tahoma, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, 宋体; background-color: #F5F7FA;"><br/></span></p></div></div>
   
@@ -2241,7 +2216,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="28-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>XPS是基于电子结合能及其位移进行元素分析的。</p></div></div>
   
@@ -2254,7 +2229,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　错误</span></span>
-    <button class="fb-mini" data-qid="28-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>元素的结合能位移会随其周围环境的变化而产生一定的位移。&nbsp;</p></div></div>
   
@@ -2275,7 +2250,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="29-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p><span style=";font-family:&#39;Times New Roman&#39;;font-size:16px">XPS<span style="font-family:宋体">中，常选用 </span><span style="font-family:Times New Roman">Mg K</span></span><sub><span style=";font-family:&#39;Times New Roman&#39;;font-size:16px;vertical-align:sub">α</span></sub><span style=";font-family:&#39;Times New Roman&#39;;font-size:16px"><span style="font-family:宋体">线和</span>Al K</span><sub><span style=";font-family:&#39;Times New Roman&#39;;font-size:16px;vertical-align:sub">α</span></sub><span style=";font-family:&#39;Times New Roman&#39;;font-size:16px"><span style="font-family:宋体">线作为</span></span><span style=";font-family:&#39;Times New Roman&#39;;font-size:16px"><span style="font-family:宋体">入射源。</span></span></p></div></div>
   
@@ -2288,7 +2263,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　错误</span></span>
-    <button class="fb-mini" data-qid="29-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>元素的结合能位移会随其氧化数的升高而降低。&nbsp;</p></div></div>
   
@@ -2301,7 +2276,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="29-3" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>元素的电子结合能位移量同与它相结合的原子电负性之和有关，电负性之和越大，则化学位移越大 。</p></div></div>
   
@@ -2314,7 +2289,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="29-4" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>利用XPS成像分析可以获得材料的二维表面内的元素及其价态分布。</p></div></div>
   
@@ -2335,7 +2310,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　四次方成正比</span></span>
-    <button class="fb-mini" data-qid="30-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>瑞利散射的强度与入射光频率的</p></div></div>
   
@@ -2348,7 +2323,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="30-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>X射线本质上是一种波长很短的电磁波。X射线的波长范围为0.01~10nm，其中用于衍射分析的X射线波长为0.05~0.25nm。</p></div></div>
   
@@ -2369,7 +2344,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　错误</span></span>
-    <button class="fb-mini" data-qid="31-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>DSC是在程序控制温度下，测量物质与参比物的温度差与温度关系一种技术。</p></div></div>
   
@@ -2382,7 +2357,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　错误</span></span>
-    <button class="fb-mini" data-qid="31-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>DSC曲线的纵坐标是试样与参比物的热流率，向上表示吸热，向下表示放热，DSC曲线峰包围的面积正比于热焓的变化。</p></div></div>
   
@@ -2395,7 +2370,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　错误</span></span>
-    <button class="fb-mini" data-qid="31-3" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>升温速率主要影响DSC曲线的峰温和峰形，一般升温速率越大，峰温越高，&nbsp; &nbsp;峰形越大和越尖锐，分辨率越高。</p></div></div>
   
@@ -2408,7 +2383,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">多选</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>AB</b>　功率补偿型；热流型</span></span>
-    <button class="fb-mini" data-qid="31-4" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>根据所用测量方法的不同，DSC可分为</p></div></div>
   
@@ -2429,7 +2404,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">多选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>ABCD</b>　物质的密度；X射线的波长；物质的原子序数；物质的厚度</span></span>
-    <button class="fb-mini" data-qid="32-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>物质对X射线的吸收和_________有关</p></div></div>
   
@@ -2442,7 +2417,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　滤波片的K吸收限刚好位于特征X射线的Kα与Kβ之间</span></span>
-    <button class="fb-mini" data-qid="32-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>利用滤波片获得单色K系特征X射线的原理是</p></div></div>
   
@@ -2455,7 +2430,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>C</b>　相等</span></span>
-    <button class="fb-mini" data-qid="32-3" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>与入射X射线相比，相干散射的波长</p></div></div>
   
@@ -2476,7 +2451,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="33-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>参比物是指在加热或者冷却过程中，没有明显的物理化学变化的物质。</p></div></div>
   
@@ -2489,7 +2464,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="33-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>热分析是在程序控制温度下，测量物质的物理性质与温度关系一种技术。</p></div></div>
   
@@ -2502,7 +2477,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　错误</span></span>
-    <button class="fb-mini" data-qid="33-3" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>DTA是在程序控制温度下，测量物质的温度与和参比物的温度关系一种技术。</p></div></div>
   
@@ -2523,7 +2498,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="34-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>在DTA分析中，由于试样与参比物之间时常存在着温差，且测温灵敏度较低，DTA只能进行定性和半定量分析。</p></div></div>
   
@@ -2536,7 +2511,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　错误</span></span>
-    <button class="fb-mini" data-qid="34-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>DTA曲线的纵坐标是试样与参比物的温度差ΔT，向上表示吸热反应，向下表示放热反应。</p></div></div>
   
@@ -2557,7 +2532,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">多选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>BCD</b>　相位衬度；质厚衬度；衍射衬度</span></span>
-    <button class="fb-mini" data-qid="35-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>透射电镜电子像衬度包括</p></div></div>
   
@@ -2578,7 +2553,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　错误</span></span>
-    <button class="fb-mini" data-qid="36-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>满足布拉格定律是发生衍射的充要条件。</p></div></div>
   
@@ -2599,7 +2574,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>D</b>　复型样品</span></span>
-    <button class="fb-mini" data-qid="37-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>对于金相组织、断口形貌和第二相形态、结构需要将其制备为________进行TEM表征。</p></div></div>
   
@@ -2620,7 +2595,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　错误</span></span>
-    <button class="fb-mini" data-qid="38-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>热重法是在程序控制温度下，测量物质的热量与温度关系一种技术。</p></div></div>
   
@@ -2633,7 +2608,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="38-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>TG测定中，中间产物的检测与升温速率密切相关，升温速率大，不利于中间产物的检出，因为TG曲线上拐点变得不明显。</p></div></div>
   
@@ -2646,7 +2621,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">多选</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>ABCD</b>　能准确反映出起始反应温度Ti，最大反应速率温度和Tf；更能清楚地区分相继发生的热重变化反应，DTG比TG分辨率；DTG曲线峰的面积精确对应着变化了的样品重量，较TG能更；能方便地为反应动力学计算提供反应速率（dw/dt）数据</span></span>
-    <button class="fb-mini" data-qid="38-3" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>与TG相比，DTG具有哪些优点？</p></div></div>
   
@@ -2667,7 +2642,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="39-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem">透射电镜的成像属于一次成像,而扫描电镜则是扫描成像。(
  )
@@ -2683,7 +2658,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　错误</span></span>
-    <button class="fb-mini" data-qid="39-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"> 扫描电镜中,入射电子束的束斑越大,则图像的分辨率越高。()
 
@@ -2698,7 +2673,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="39-3" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"> 利用二次电子成像时,从样品表面某个点收集到的二次电子的数量越多,则图像上相应的点就越亮。(
 )
@@ -2722,7 +2697,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="40-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"> 电子束与固体的相互作用后产生的二次电子能量低,但数量多。
 (  )
@@ -2738,7 +2713,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="40-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"> 二次电子、背散射电子和特征X射线相比,信号的出射深度和广度依次增大。(
  )
@@ -2754,7 +2729,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="40-3" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"> 入射电子的能量以及样品中元素的原子序数都可能影响扫描电镜的图像分辨率。(
 )
@@ -2778,7 +2753,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="41-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"> 相对透射电镜,扫描电镜中电子枪的加速电压比较低,通常在30千伏以下下。(
  )
@@ -2794,7 +2769,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　错误</span></span>
-    <button class="fb-mini" data-qid="41-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"> 扫描电镜的放大倍数是连续可调的,并且放大倍数越大越好。()
 
@@ -2809,7 +2784,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">多选</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>ABCD</b>　电子束的束斑大小；所用的信号种类；样品中原子的原子序数；入射电子的能量</span></span>
-    <button class="fb-mini" data-qid="41-3" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p> 扫描电镜分辨率的影响因素包括()
 
@@ -2832,7 +2807,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　表面形貌衬度</span></span>
-    <button class="fb-mini" data-qid="42-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>二次电子像的衬度是：<br/></p></div></div>
   
@@ -2845,7 +2820,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　错误</span></span>
-    <button class="fb-mini" data-qid="42-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"> 二次电子像中,尖棱和小颗粒的区域会比较暗。()
 
@@ -2860,7 +2835,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">多选</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>AC</b>　分辨率高；立体感强</span></span>
-    <button class="fb-mini" data-qid="42-3" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p>二次电子像的特点是()
 
@@ -2883,7 +2858,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">多选</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>AB</b>　成分衬度；表面形貌衬度</span></span>
-    <button class="fb-mini" data-qid="43-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p>背散射电子像的衬度是()
 
@@ -2898,7 +2873,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">多选</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>BCD</b>　显示样品微区的成分分布状况；可以显示样品的表面形貌；可以用于分析晶体取向结构</span></span>
-    <button class="fb-mini" data-qid="43-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p>背散射电子像的特点是()
 
@@ -2913,7 +2888,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="43-3" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"> 原子序数越高的区域,图像的亮度越高。( )
 
@@ -2936,7 +2911,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>C</b>　波谱仪</span></span>
-    <button class="fb-mini" data-qid="44-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>分析样品微区中某元素的含量，最好选用：</p></div></div>
   
@@ -2949,7 +2924,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　正确</span></span>
-    <button class="fb-mini" data-qid="44-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"> 波谱仪和能谱仪都可以用来对样品进行微区的化学成分分析。(
  )
@@ -2965,7 +2940,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">判断</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　错误</span></span>
-    <button class="fb-mini" data-qid="44-3" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"> 波谱仪比能谱仪的分析速度快。()
 
@@ -2988,7 +2963,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">多选</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>AC</b>　导电；不含挥发份</span></span>
-    <button class="fb-mini" data-qid="45-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p>通常对扫描电镜样品的要求包括()
 </p></div>
@@ -3002,7 +2977,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">多选</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>ABCD</b>　金；碳；钯；铱</span></span>
-    <button class="fb-mini" data-qid="45-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>扫描电镜样品表面的导电涂层，可以采用，比如金，钯或者铱。金颗粒相对大一些， 金/钯合金比较小，铱颗粒最细小，可以根据需要进行镀膜。</p></div></div>
   
@@ -3015,7 +2990,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>D</b>　冷冻干燥法</span></span>
-    <button class="fb-mini" data-qid="45-3" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>生物物质或聚合物水凝胶样品，可以采用的干燥方法包括，比较常用的就是：</p></div></div>
   
@@ -3036,7 +3011,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>C</b>　3, 2, 7</span></span>
-    <button class="fb-mini" data-qid="46-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p> 
   乙炔分子的平动、转动和振动自由度的数目分别为()
@@ -3051,7 +3026,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　偶极矩变化</span></span>
-    <button class="fb-mini" data-qid="46-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p> 
   谱带的强度与什么有关()
@@ -3067,7 +3042,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>C</b>　键长变化,键角不变</span></span>
-    <button class="fb-mini" data-qid="46-3" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>伸缩振动是指()</p></div></div>
   
@@ -3088,7 +3063,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　斯托克斯散射</span></span>
-    <button class="fb-mini" data-qid="47-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p> 
   一般而言,拉曼散射是指()
@@ -3105,7 +3080,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>D</b>　频率变,方向变</span></span>
-    <button class="fb-mini" data-qid="47-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p> 拉曼散射中光子的频率和方向的变化()
 
@@ -3120,7 +3095,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　极化率的变化</span></span>
-    <button class="fb-mini" data-qid="47-3" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p> 拉曼散射的条件()
 
@@ -3143,7 +3118,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>D</b>　频率变,方向变</span></span>
-    <button class="fb-mini" data-qid="48-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p> 拉曼散射中光子的频率和方向的变化()
 
@@ -3158,7 +3133,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　极化率的变化</span></span>
-    <button class="fb-mini" data-qid="48-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p> 拉曼散射的条件()
 
@@ -3173,7 +3148,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　斯托克斯散射</span></span>
-    <button class="fb-mini" data-qid="48-3" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p> 
   一般而言,拉曼散射是指()
@@ -3198,7 +3173,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">多选</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>AB</b>　［图］；正负拉曼位移跃迁几率相等</span></span>
-    <button class="fb-mini" data-qid="49-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>拉曼位移的特征()</p></div></div>
   
@@ -3211,7 +3186,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>C</b>　可见光的散射</span></span>
-    <button class="fb-mini" data-qid="49-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p> 拉曼光谱检测到的是()
 
@@ -3226,7 +3201,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">多选</span>
     <span class="chip sc">2 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>BCDE</b>　纯液体；水溶液；粉末；表面组成</span></span>
-    <button class="fb-mini" data-qid="49-3" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><p> 指出拉曼光谱法适合下列哪些试样的分析?()
 
@@ -3249,7 +3224,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　I=1/2</span></span>
-    <button class="fb-mini" data-qid="50-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>具有以下自旋量子数的原子核中，目前研究最多用途最广的是</p></div></div>
   
@@ -3262,7 +3237,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>C</b>　屏蔽效应增强，化学位移值小，峰在高场出现</span></span>
-    <button class="fb-mini" data-qid="50-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>在核磁共振波谱分析中，当质子核外的电子云密度增加时</p></div></div>
   
@@ -3275,7 +3250,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>D</b>　d&gt;c&gt;b&gt;a</span></span>
-    <button class="fb-mini" data-qid="50-3" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>在下列化合物中，字母标出的4种质子，它们的化学位移(δ)从大到小的顺序为</p><p><img src="data:image/png;base64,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" alt="image.png" width="304" height="113" style="width: 304px; height: 113px;"/></p></div></div>
   
@@ -3296,7 +3271,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>A</b>　吸收电磁辐射的频率区域不同</span></span>
-    <button class="fb-mini" data-qid="51-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>核磁共振波谱法在广义上说也是一种吸收光谱法，但它与紫外-可见及红外吸收光谱法的关键差异之一是</p></div></div>
   
@@ -3309,7 +3284,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>C</b>　峰高</span></span>
-    <button class="fb-mini" data-qid="51-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>氢谱主要通过信号的特征提供分子结构的信息，以下选项中不是信号特征的是</p></div></div>
   
@@ -3322,7 +3297,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>C</b>　三组峰(6:1:1)</span></span>
-    <button class="fb-mini" data-qid="51-3" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p><span style="font-family: Arial;font-size: 16px"><span style="font-family:Calibri">化合物</span>(CH</span><sub><span style="font-family: Arial;font-size: 16px;vertical-align: sub">3</span></sub><span style="font-family: Arial;font-size: 16px">)</span><sub><span style="font-family: Arial;font-size: 16px;vertical-align: sub">2</span></sub><span style="font-family: Arial;font-size: 16px">CHCH</span><sub><span style="font-family: Arial;font-size: 16px;vertical-align: sub">2</span></sub><span style="font-family: Arial;font-size: 16px">CH(CH</span><sub><span style="font-family: Arial;font-size: 16px;vertical-align: sub">3</span></sub><span style="font-family: Arial;font-size: 16px">)</span><sub><span style="font-family: Arial;font-size: 16px;vertical-align: sub">2</span></sub><span style="font-family: Arial;font-size: 16px"><span style="font-family:Calibri">，在</span></span><sup><span style="font-family: Arial;font-size: 16px;vertical-align: super">1</span></sup><span style="font-family: Arial;font-size: 16px">H NMR<span style="font-family:Calibri">谱图上，有几组峰</span><span style="font-family:Arial">?</span><span style="font-family:Calibri">从高场到低场各组峰的面积</span></span><span style="font-family: Calibri;">比为多少</span><span style="font-family: Arial;">?</span></p><p><br/></p></div></div>
   
@@ -3343,7 +3318,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>B</b>　从小到大</span></span>
-    <button class="fb-mini" data-qid="52-1" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p>在质谱仪中当收集正离子的狭缝位置和加速电压固定时，若逐渐增加磁场强度H，对具有不同质荷比的正离子，其通过狭缝的顺序如何变化？</p></div></div>
   
@@ -3356,7 +3331,7 @@ nm厚表层形貌的信号是()。
     <span class="chip">单选</span>
     <span class="chip sc">1 分</span>
     <span class="pillwrap"><span class="ans-pill">答案 <b>D</b>　［图］</span></span>
-    <button class="fb-mini" data-qid="52-2" title="记录平台判错后的正确答案">反馈</button>
+    
   </div>
   <div class="stem"><div class="custom_ueditor_cn_body"><p style="margin-left:0;text-indent:0"><span style="font-family:&#39;Times New Roman&#39;;font-size:14px">&nbsp;</span><span style=";font-family:&#39;Times New Roman&#39;;font-size:14px"><span style="font-family:Calibri">带有电荷为</span>e<span style="font-family:Calibri">、质量为</span><span style="font-family:Times New Roman">m</span><span style="font-family:Calibri">的正离子，在加速电场中被电位</span><span style="font-family:Times New Roman">V</span><span style="font-family:Calibri">所加速，其速度达</span><span style="font-family:Times New Roman">υ</span><span style="font-family:Calibri">，若离子的位能</span><span style="font-family:Times New Roman">(eV</span><span style="font-family:Calibri">）与动能（</span><span style="font-family:Times New Roman">mυ</span></span><sup><span style=";font-family:&#39;Times New Roman&#39;;font-size:14px;vertical-align:super">2</span></sup><span style=";font-family:&#39;Times New Roman&#39;;font-size:14px">/2<span style="font-family:Calibri">）相等，当电位</span><span style="font-family:Times New Roman">V</span><span style="font-family:Calibri">增加两倍时，此离子的运动速度</span><span style="font-family:Times New Roman">υ</span><span style="font-family:Calibri">增加多少倍？</span></span></p></div></div>
   
@@ -3368,231 +3343,118 @@ nm厚表层形貌的信号是()。
   </main>
 </div>
 
+
 <script>
-const DATA = [{"qid": "01-1", "ans": "D", "type": "SingleChoice", "stem": "连续X射线的短波限与什么有关？"}, {"qid": "01-2", "ans": "C", "type": "SingleChoice", "stem": "特征X射线的波长取决于"}, {"qid": "01-3", "ans": "A", "type": "SingleChoice", "stem": "Kα1.Kα2与Kβ三者的波长关系是"}, {"qid": "01-4", "ans": "ABC", "type": "MultipleChoice", "stem": "连续X射线的总强度取决于"}, {"qid": "02-1", "ans": "A", "type": "Judgement", "stem": "衍射现象与晶体的有序结构有关,即衍射花样规律性反映了晶体结构的规律性。()"}, {"qid": "02-2", "ans": "B", "type": "Judgement", "stem": "布拉格方程仅是X射线在晶体产生衍射的充分必要条件。()"}, {"qid": "02-3", "ans": "A", "type": "Judgement", "stem": "衍射线的方向与晶胞大小和形状有关。()"}, {"qid": "02-4", "ans": "A", "type": "Judgement", "stem": "简化布拉格方程还将晶面(hkl)的任何级衍射均简化为衍射面hkl的一级衍射。"}, {"qid": "03-1", "ans": "A", "type": "Judgement", "stem": "样品的粒度、厚度、择优取向特性、表面平整程度等方面都会影响XRD的检测结果。()"}, {"qid": "03-2", "ans": "A", "type": "Judgement", "stem": "连续扫描速度快,有利于快速了解样品的衍射峰,进行物相的定性分析。()"}, {"qid": "03-3", "ans": "A", "type": "Judgement", "stem": "步进扫描速度慢,精度高,有利于进行物相的定量分析与晶体结构参数的分析。()"}, {"qid": "03-4", "ans": "B", "type": "Judgement", "stem": "衍射仪工作时,平面试样和探测器始终以2θ:θ的速比同步绕测角仪转动。()"}, {"qid": "04-1", "ans": "A", "type": "Judgement", "stem": "XRD方法所获得的数据中,θ,2θ,HKL, dhkl,均是表示衍射方向的数据。()"}, {"qid": "04-2", "ans": "A", "type": "Judgement", "stem": "峰高强度,积分强度是表示衍射强度的数据。()"}, {"qid": "04-3", "ans": "A", "type": "Judgement", "stem": "衍射线强度正比于结构振幅的平方,取决于样品所包含原子的种类及它们在晶胞中的位置。()"}, {"qid": "05-1", "ans": "A", "type": "Judgement", "stem": "一套特定的d-I/I1才代表某一物相,不是一条衍射线代表一个相,某条强线对不上,可否认该相的存在。()"}, {"qid": "05-2", "ans": "B", "type": "Judgement", "stem": "相对强度数据比d值重要.()"}, {"qid": "05-3", "ans": "A", "type": "Judgement", "stem": "XRD物相分析方法具有需要样品少,不受晶粒大小的限制;不损耗样品,可重复使用的特点。()"}, {"qid": "06-1", "ans": "B", "type": "Judgement", "stem": "多相混合物中,每种物相的衍射线强度与其含量成线性正比关系。()"}, {"qid": "06-2", "ans": "A", "type": "Judgement", "stem": "标准衍射卡片或索引中的某物相的I/Ic值,可以作为定量分析方法K值法中的Kjc。()"}, {"qid": "06-3", "ans": "A", "type": "Judgement", "stem": "K值法可用于任何多相混合物的定量分析(含非晶质相也可),是应用最广泛的方法;()"}, {"qid": "06-4", "ans": "B", "type": "Judgement", "stem": "绝热法:不需添加标准物,当物相的衍射峰与刚玉的衍射峰重叠时,更适用;当样品中存在非晶体时,也适用。()"}, {"qid": "06-5", "ans": "A", "type": "Judgement", "stem": "内标样的选择原则是:良好的稳定性;不产生K系荧光;衍射峰较少;衍射强度较强;吸收系数与被测物尽量接近;加入量适当(10%~30%)。()"}, {"qid": "07-1", "ans": "C", "type": "SingleChoice", "stem": "决定晶体衍射方向的基本方程有()"}, {"qid": "07-2", "ans": "ABCD", "type": "MultipleChoice", "stem": "X射线仪的构造包括了："}, {"qid": "07-3", "ans": "B", "type": "SingleChoice", "stem": "通常用于物相定性分析用什么扫描方式,用于物相定量分析用什么扫描方式()"}, {"qid": "07-4", "ans": "A", "type": "SingleChoice", "stem": "X射线的强度取决于()"}, {"qid": "07-5", "ans": "A", "type": "SingleChoice", "stem": "衍射指数的表达方式为()"}, {"qid": "07-6", "ans": "ABC", "type": "MultipleChoice", "stem": "探测X射线的工具有()"}, {"qid": "07-7", "ans": "D", "type": "SingleChoice", "stem": "当X射线将某物质原子的K层电子打出去后,L层电子回迁K层,多余能量将另一个L层电子打出核外,这整个过程将产生()"}, {"qid": "07-8", "ans": "B", "type": "SingleChoice", "stem": "M层电子回迁到K层后,多余的能量放出的特征X射线称()"}, {"qid": "07-9", "ans": "C", "type": "SingleChoice", "stem": "特征X射线的波长取决于()"}, {"qid": "07-10", "ans": "A", "type": "SingleChoice", "stem": "当X射线通过晶体时,产生特定的衍射图形,对应一系列特定的面间距d和相对强度I/I1值。其中d与( )有关,I/I1值与( )有关。()"}, {"qid": "08-1", "ans": "A", "type": "Judgement", "stem": "电磁透镜的像差包括：球差、像散和色差。"}, {"qid": "09-1", "ans": "A", "type": "Judgement", "stem": "场发射电子枪是目前亮度最高的电子枪。"}, {"qid": "10-1", "ans": "A", "type": "Judgement", "stem": "中间镜的作用：一个是控制电镜总放大倍数，另一个是选择成像或衍射模式。"}, {"qid": "11-1", "ans": "ABCD", "type": "MultipleChoice", "stem": "扫描隧道显微镜的工作模式包括()"}, {"qid": "11-2", "ans": "B", "type": "Judgement", "stem": "扫描隧道显微镜可获得绝缘体、半导体、导体表面的原子级分辨图像;还可测量、分析样品表面纳米级力学性质。()"}, {"qid": "11-3", "ans": "A", "type": "Judgement", "stem": "STM是基于电子的隧穿效应来探测样品表面的原子排布形貌的。( )"}, {"qid": "12-1", "ans": "ABCD", "type": "MultipleChoice", "stem": "原子力显微镜可以用于研究()"}, {"qid": "12-2", "ans": "B", "type": "Judgement", "stem": "接触模式适合软样品的表面形貌分析。()"}, {"qid": "12-3", "ans": "A", "type": "Judgement", "stem": "轻敲模式通过测量悬臂梁的振动的振幅和相位变化来获得样品表面的形貌和相图。( )"}, {"qid": "13-1", "ans": "B", "type": "SingleChoice", "stem": "成像系统的分辨率主要由()决定。"}, {"qid": "13-2", "ans": "D", "type": "SingleChoice", "stem": "电子束与固体样品相互作用产生的物理信号中可用于分析200 nm厚表层形貌的信号是()。"}, {"qid": "13-3", "ans": "ABC", "type": "MultipleChoice", "stem": "透射电镜的电子光学部分包括哪几部分?()"}, {"qid": "13-4", "ans": "ABCD", "type": "MultipleChoice", "stem": "高能电子束和固体样品作用时,会产生以下哪些信号()"}, {"qid": "13-5", "ans": "A", "type": "Judgement", "stem": "电子在电磁透镜中作螺旋近轴运动。()"}, {"qid": "13-6", "ans": "A", "type": "Judgement", "stem": "TEM成像系统可以实现两种成像操作:一种是试样形貌观察,另一种是电子衍射分析。()"}, {"qid": "13-7", "ans": "A", "type": "Judgement", "stem": "在透射电镜中,产生这种差异的主要原因是振幅差和相位差,与之相对应的衬度分别称为振幅衬度和相位衬度。()"}, {"qid": "13-8", "ans": "B", "type": "Judgement", "stem": "扫描电子显微镜的加速电压大小与二次电子像分辨率无关。()"}, {"qid": "13-9", "ans": "B", "type": "Judgement", "stem": "背散射电子像与二次电子像相比,背散射电子相景深大,所获得的图像的立体感强。()"}, {"qid": "13-10", "ans": "A", "type": "Judgement", "stem": "波谱仪和能谱仪可以对样品进行化学成分分析。( )"}, {"qid": "14-1", "ans": "D", "type": "SingleChoice", "stem": "傅里叶变换红外分光光度计的色散原件是()"}, {"qid": "14-2", "ans": "A", "type": "SingleChoice", "stem": "红外光谱是()"}, {"qid": "14-3", "ans": "A", "type": "SingleChoice", "stem": "当红外光激发分子振动能级跃迁时,化学键越强,则()"}, {"qid": "14-4", "ans": "C", "type": "SingleChoice", "stem": "在下面各种振动模式中,不产生红外吸收的是()"}, {"qid": "14-5", "ans": "D", "type": "SingleChoice", "stem": "下面四种气体,不吸收红外光的是()"}, {"qid": "14-6", "ans": "C", "type": "SingleChoice", "stem": "拉曼光谱是()"}, {"qid": "14-7", "ans": "C", "type": "SingleChoice", "stem": "拉曼散射强度正比于()"}, {"qid": "14-8", "ans": "C", "type": "SingleChoice", "stem": "相对于红外光谱,以下哪项是拉曼光谱的自身优势()"}, {"qid": "14-9", "ans": "B", "type": "SingleChoice", "stem": "下面哪项信息是拉曼光谱不能分析的()"}, {"qid": "14-10", "ans": "B", "type": "SingleChoice", "stem": "拉曼峰位变化反映的是()"}, {"qid": "14-11", "ans": "A", "type": "SingleChoice", "stem": "萘及其衍生物在以下溶剂中能产生最大荧光的溶剂是()"}, {"qid": "14-12", "ans": "B", "type": "SingleChoice", "stem": "下列化合物荧光量子产率最大的是( )"}, {"qid": "14-13", "ans": "A", "type": "SingleChoice", "stem": "所谓荧光,即指某些物质经入射光照射后,吸收了入射光的能量,从而辐射出比入射光()"}, {"qid": "14-14", "ans": "D", "type": "SingleChoice", "stem": "在丁烷的质谱图中,M对(M+1)的比例是()"}, {"qid": "14-15", "ans": "B", "type": "SingleChoice", "stem": "下列化合物含 C. H或O. N,试指出哪一种化合物的分子离子峰为奇数?()"}, {"qid": "14-16", "ans": "C", "type": "SingleChoice", "stem": "某化合物的质谱图上出现m/z 31的强峰, 则该化合物不可能为()"}, {"qid": "14-17", "ans": "A", "type": "SingleChoice", "stem": "按分子离子的稳定性排列下面的化合物次序应为()"}, {"qid": "14-18", "ans": "C", "type": "SingleChoice", "stem": "化合物在质谱图上出现的主要强峰是()"}, {"qid": "14-19", "ans": "C", "type": "SingleChoice", "stem": "紫外-可见光谱的产生是由外层价电子能级跃迁所致,其能级差的大小决定了()"}, {"qid": "14-20", "ans": "A", "type": "SingleChoice", "stem": "π→π*跃迁的吸收峰在下列哪种溶剂中测量,其最大吸收波长最大的是()"}, {"qid": "15-1", "ans": "B", "type": "Judgement", "stem": "H和He可以通过俄歇电子能谱（AES）进行检测。"}, {"qid": "15-2", "ans": "A", "type": "Judgement", "stem": "俄歇电子可以用KLL、LMM、MNN或者MNO等三个电子能级的能级符号来表示。"}, {"qid": "15-3", "ans": "B", "type": "Judgement", "stem": "俄歇电子能谱中，元素的含量和微分谱中的峰-峰高度成正比。"}, {"qid": "16-1", "ans": "A", "type": "Judgement", "stem": "与XPS相比，俄歇电子能谱就有空间分辨率高的优点。"}, {"qid": "16-2", "ans": "A", "type": "Judgement", "stem": "通常俄歇电子能谱的化学位移要比XPS的化学位移大，更适合表征化学环境的作用。"}, {"qid": "17-1", "ans": "B", "type": "SingleChoice", "stem": "电子能谱主要用于研究样品表面以下≤（ ）尺度内的表面成分与状态。"}, {"qid": "17-2", "ans": "B", "type": "SingleChoice", "stem": "下列分析方法中，_________适合于对固体表面化学组成进行定性分析。"}, {"qid": "17-3", "ans": "ABCD", "type": "MultipleChoice", "stem": "X射线光电子能谱分析XPS和俄歇电子能谱AES的异同之处在于"}, {"qid": "17-4", "ans": "C", "type": "MultipleChoice", "stem": "若要分辨材料表面或界面上的Fe、FeO、Fe2O3、Fe3O4应采用（ A ）分析方法，如何进行区分"}, {"qid": "17-5", "ans": "ABC", "type": "MultipleChoice", "stem": "可以采用电子能谱分析的应用包括"}, {"qid": "18-1", "ans": "B", "type": "Judgement", "stem": "参比物是指热稳定性比较弱的物质。( )"}, {"qid": "18-2", "ans": "B", "type": "Judgement", "stem": "发热体一般有电阻丝或钨丝,这两种比较常见,炉管材料一般是刚玉比较多。( )"}, {"qid": "18-3", "ans": "A", "type": "Judgement", "stem": "动态气氛的压力.温度和气氛易于控制,实验结果重复性较好。( )"}, {"qid": "18-4", "ans": "B", "type": "Judgement", "stem": "一般采用精确测定峰面积或峰宽的方法进行定量分析。( )"}, {"qid": "18-5", "ans": "A", "type": "Judgement", "stem": "DTA具有快速.简便等优点,但其缺点是重复性较差,分辨率不够高,热量定量较为复杂。( )"}, {"qid": "18-6", "ans": "A", "type": "Judgement", "stem": "DTG曲线是TG曲线对温度(或时间)的一阶导数。( )"}, {"qid": "18-7", "ans": "B", "type": "Judgement", "stem": "热重曲线与所用载气的种类及流量无关。( )"}, {"qid": "18-8", "ans": "A", "type": "Judgement", "stem": "升温速率增加,TG法测得试样的分解温度上升。( )"}, {"qid": "18-9", "ans": "A", "type": "Judgement", "stem": "TG分析中,热天平通过检测反馈线圈的电流值来获得试样的质量变化。( )"}, {"qid": "18-10", "ans": "ABCD", "type": "MultipleChoice", "stem": "影响热重曲线的仪器因素主要有()"}, {"qid": "19-1", "ans": "C", "type": "SingleChoice", "stem": "二溴乙烷质谱的分子离子峰M与M+2、M+4的相对强度为"}, {"qid": "20-1", "ans": "B", "type": "Judgement", "stem": "样品室材质一般要求耐腐蚀性能要好，耐高温性能也要好。"}, {"qid": "20-2", "ans": "ABCDE", "type": "MultipleChoice", "stem": "DTA的仪器构造由___________等几部分组成"}, {"qid": "20-3", "ans": "A", "type": "Judgement", "stem": "温度控制系统用于控制测试时的加热条件，如升温速率、温度测试范围等。"}, {"qid": "20-4", "ans": "ABC", "type": "MultipleChoice", "stem": "差热系统是整个装置的核心部分，由__________等几部分组成"}, {"qid": "21-1", "ans": "B", "type": "SingleChoice", "stem": "含奇数个氮原子有机化合物，其分子离子的质荷比值为"}, {"qid": "21-2", "ans": "C", "type": "SingleChoice", "stem": "在通常的质谱条件下，下列哪个碎片峰不可能出现"}, {"qid": "21-3", "ans": "B", "type": "SingleChoice", "stem": "某酯（M=116）的质谱图上呈现m/z（丰度）分别为57（100%）、43（27%）和29（57%）的离子峰，试确定其为下述酯中的哪一种。"}, {"qid": "22-1", "ans": "A", "type": "SingleChoice", "stem": "以下五种类型的电子能级跃迁，需要能量最大的是"}, {"qid": "22-2", "ans": "AD", "type": "MultipleChoice", "stem": "有两种化合物如下， 以下说法正确的是（1）［图］（2）［图］"}, {"qid": "22-3", "ans": "AB", "type": "MultipleChoice", "stem": "以下基团或分子中，能产生R吸收带的是"}, {"qid": "23-1", "ans": "C", "type": "SingleChoice", "stem": "符合朗伯特-比耳定律的有色溶液稀释时，其最大吸收峰的波长位置"}, {"qid": "23-2", "ans": "B", "type": "SingleChoice", "stem": "在符合朗伯特-比尔定律的范围内，溶液的浓度、最大吸收波长、吸光度三者的关系是"}, {"qid": "23-3", "ans": "D", "type": "SingleChoice", "stem": "在紫外可见分光光度法测定中，使用参比溶液的作用是"}, {"qid": "24-1", "ans": "B", "type": "SingleChoice", "stem": "下列说法哪个是错误的？"}, {"qid": "24-2", "ans": "D", "type": "SingleChoice", "stem": "下列化合物，荧光最强、发射荧光最长的是"}, {"qid": "24-3", "ans": "D", "type": "SingleChoice", "stem": "下列化合物荧光最强的是"}, {"qid": "25-1", "ans": "B", "type": "SingleChoice", "stem": "单光束荧光光度计的光路图是"}, {"qid": "25-2", "ans": "BD", "type": "MultipleChoice", "stem": "下列化合物中可产生荧光的是"}, {"qid": "25-3", "ans": "AC", "type": "MultipleChoice", "stem": "下列说法正确的是"}, {"qid": "26-1", "ans": "ABC", "type": "MultipleChoice", "stem": "影响差热分析的因素有"}, {"qid": "26-2", "ans": "A", "type": "Judgement", "stem": "差热分析时试样用量不宜过多，试样用量多，会导致峰形扩大和分辨率下降。"}, {"qid": "26-3", "ans": "B", "type": "Judgement", "stem": "差热分析中，升温速率影响峰的形状、 位置和相邻峰的分辨率，当升温速率增大时，峰位向高温方向迁移，峰形变宽。"}, {"qid": "26-4", "ans": "ABC", "type": "MultipleChoice", "stem": "DTA曲线提供的信息有"}, {"qid": "27-1", "ans": "B", "type": "MultipleChoice", "stem": "电子能谱分析法中收集并用于分析的信号包括"}, {"qid": "27-2", "ans": "BD", "type": "MultipleChoice", "stem": "X射线光电子能谱中，采用________作为激发源，激发内层电子，产生光电子。"}, {"qid": "28-1", "ans": "A", "type": "Judgement", "stem": "XPS是基于电子结合能及其位移进行元素分析的。"}, {"qid": "28-2", "ans": "B", "type": "Judgement", "stem": "元素的结合能位移会随其周围环境的变化而产生一定的位移。"}, {"qid": "29-1", "ans": "A", "type": "Judgement", "stem": "XPS中，常选用 Mg Kα线和Al Kα线作为入射源。"}, {"qid": "29-2", "ans": "B", "type": "Judgement", "stem": "元素的结合能位移会随其氧化数的升高而降低。"}, {"qid": "29-3", "ans": "A", "type": "Judgement", "stem": "元素的电子结合能位移量同与它相结合的原子电负性之和有关，电负性之和越大，则化学位移越大 。"}, {"qid": "29-4", "ans": "A", "type": "Judgement", "stem": "利用XPS成像分析可以获得材料的二维表面内的元素及其价态分布。"}, {"qid": "30-1", "ans": "A", "type": "SingleChoice", "stem": "瑞利散射的强度与入射光频率的"}, {"qid": "30-2", "ans": "A", "type": "Judgement", "stem": "X射线本质上是一种波长很短的电磁波。X射线的波长范围为0.01~10nm，其中用于衍射分析的X射线波长为0.05~0.25nm。"}, {"qid": "31-1", "ans": "B", "type": "Judgement", "stem": "DSC是在程序控制温度下，测量物质与参比物的温度差与温度关系一种技术。"}, {"qid": "31-2", "ans": "B", "type": "Judgement", "stem": "DSC曲线的纵坐标是试样与参比物的热流率，向上表示吸热，向下表示放热，DSC曲线峰包围的面积正比于热焓的变化。"}, {"qid": "31-3", "ans": "B", "type": "Judgement", "stem": "升温速率主要影响DSC曲线的峰温和峰形，一般升温速率越大，峰温越高， 峰形越大和越尖锐，分辨率越高。"}, {"qid": "31-4", "ans": "AB", "type": "MultipleChoice", "stem": "根据所用测量方法的不同，DSC可分为"}, {"qid": "32-1", "ans": "ABCD", "type": "MultipleChoice", "stem": "物质对X射线的吸收和_________有关"}, {"qid": "32-2", "ans": "A", "type": "SingleChoice", "stem": "利用滤波片获得单色K系特征X射线的原理是"}, {"qid": "32-3", "ans": "C", "type": "SingleChoice", "stem": "与入射X射线相比，相干散射的波长"}, {"qid": "33-1", "ans": "A", "type": "Judgement", "stem": "参比物是指在加热或者冷却过程中，没有明显的物理化学变化的物质。"}, {"qid": "33-2", "ans": "A", "type": "Judgement", "stem": "热分析是在程序控制温度下，测量物质的物理性质与温度关系一种技术。"}, {"qid": "33-3", "ans": "B", "type": "Judgement", "stem": "DTA是在程序控制温度下，测量物质的温度与和参比物的温度关系一种技术。"}, {"qid": "34-1", "ans": "A", "type": "Judgement", "stem": "在DTA分析中，由于试样与参比物之间时常存在着温差，且测温灵敏度较低，DTA只能进行定性和半定量分析。"}, {"qid": "34-2", "ans": "B", "type": "Judgement", "stem": "DTA曲线的纵坐标是试样与参比物的温度差ΔT，向上表示吸热反应，向下表示放热反应。"}, {"qid": "35-1", "ans": "BCD", "type": "MultipleChoice", "stem": "透射电镜电子像衬度包括"}, {"qid": "36-1", "ans": "B", "type": "Judgement", "stem": "满足布拉格定律是发生衍射的充要条件。"}, {"qid": "37-1", "ans": "D", "type": "SingleChoice", "stem": "对于金相组织、断口形貌和第二相形态、结构需要将其制备为________进行TEM表征。"}, {"qid": "38-1", "ans": "B", "type": "Judgement", "stem": "热重法是在程序控制温度下，测量物质的热量与温度关系一种技术。"}, {"qid": "38-2", "ans": "A", "type": "Judgement", "stem": "TG测定中，中间产物的检测与升温速率密切相关，升温速率大，不利于中间产物的检出，因为TG曲线上拐点变得不明显。"}, {"qid": "38-3", "ans": "ABCD", "type": "MultipleChoice", "stem": "与TG相比，DTG具有哪些优点？"}, {"qid": "39-1", "ans": "A", "type": "Judgement", "stem": "透射电镜的成像属于一次成像,而扫描电镜则是扫描成像。( )"}, {"qid": "39-2", "ans": "B", "type": "Judgement", "stem": "扫描电镜中,入射电子束的束斑越大,则图像的分辨率越高。()"}, {"qid": "39-3", "ans": "A", "type": "Judgement", "stem": "利用二次电子成像时,从样品表面某个点收集到的二次电子的数量越多,则图像上相应的点就越亮。( )"}, {"qid": "40-1", "ans": "A", "type": "Judgement", "stem": "电子束与固体的相互作用后产生的二次电子能量低,但数量多。 ( )"}, {"qid": "40-2", "ans": "A", "type": "Judgement", "stem": "二次电子、背散射电子和特征X射线相比,信号的出射深度和广度依次增大。( )"}, {"qid": "40-3", "ans": "A", "type": "Judgement", "stem": "入射电子的能量以及样品中元素的原子序数都可能影响扫描电镜的图像分辨率。( )"}, {"qid": "41-1", "ans": "A", "type": "Judgement", "stem": "相对透射电镜,扫描电镜中电子枪的加速电压比较低,通常在30千伏以下下。( )"}, {"qid": "41-2", "ans": "B", "type": "Judgement", "stem": "扫描电镜的放大倍数是连续可调的,并且放大倍数越大越好。()"}, {"qid": "41-3", "ans": "ABCD", "type": "MultipleChoice", "stem": "扫描电镜分辨率的影响因素包括()"}, {"qid": "42-1", "ans": "B", "type": "SingleChoice", "stem": "二次电子像的衬度是："}, {"qid": "42-2", "ans": "B", "type": "Judgement", "stem": "二次电子像中,尖棱和小颗粒的区域会比较暗。()"}, {"qid": "42-3", "ans": "AC", "type": "MultipleChoice", "stem": "二次电子像的特点是()"}, {"qid": "43-1", "ans": "AB", "type": "MultipleChoice", "stem": "背散射电子像的衬度是()"}, {"qid": "43-2", "ans": "BCD", "type": "MultipleChoice", "stem": "背散射电子像的特点是()"}, {"qid": "43-3", "ans": "A", "type": "Judgement", "stem": "原子序数越高的区域,图像的亮度越高。( )"}, {"qid": "44-1", "ans": "C", "type": "SingleChoice", "stem": "分析样品微区中某元素的含量，最好选用："}, {"qid": "44-2", "ans": "A", "type": "Judgement", "stem": "波谱仪和能谱仪都可以用来对样品进行微区的化学成分分析。( )"}, {"qid": "44-3", "ans": "B", "type": "Judgement", "stem": "波谱仪比能谱仪的分析速度快。()"}, {"qid": "45-1", "ans": "AC", "type": "MultipleChoice", "stem": "通常对扫描电镜样品的要求包括()"}, {"qid": "45-2", "ans": "ABCD", "type": "MultipleChoice", "stem": "扫描电镜样品表面的导电涂层，可以采用，比如金，钯或者铱。金颗粒相对大一些， 金/钯合金比较小，铱颗粒最细小，可以根据需要进行镀膜。"}, {"qid": "45-3", "ans": "D", "type": "SingleChoice", "stem": "生物物质或聚合物水凝胶样品，可以采用的干燥方法包括，比较常用的就是："}, {"qid": "46-1", "ans": "C", "type": "SingleChoice", "stem": "乙炔分子的平动、转动和振动自由度的数目分别为()"}, {"qid": "46-2", "ans": "B", "type": "SingleChoice", "stem": "谱带的强度与什么有关()"}, {"qid": "46-3", "ans": "C", "type": "SingleChoice", "stem": "伸缩振动是指()"}, {"qid": "47-1", "ans": "B", "type": "SingleChoice", "stem": "一般而言,拉曼散射是指()"}, {"qid": "47-2", "ans": "D", "type": "SingleChoice", "stem": "拉曼散射中光子的频率和方向的变化()"}, {"qid": "47-3", "ans": "B", "type": "SingleChoice", "stem": "拉曼散射的条件()"}, {"qid": "48-1", "ans": "D", "type": "SingleChoice", "stem": "拉曼散射中光子的频率和方向的变化()"}, {"qid": "48-2", "ans": "B", "type": "SingleChoice", "stem": "拉曼散射的条件()"}, {"qid": "48-3", "ans": "B", "type": "SingleChoice", "stem": "一般而言,拉曼散射是指()"}, {"qid": "49-1", "ans": "AB", "type": "MultipleChoice", "stem": "拉曼位移的特征()"}, {"qid": "49-2", "ans": "C", "type": "SingleChoice", "stem": "拉曼光谱检测到的是()"}, {"qid": "49-3", "ans": "BCDE", "type": "MultipleChoice", "stem": "指出拉曼光谱法适合下列哪些试样的分析?()"}, {"qid": "50-1", "ans": "A", "type": "SingleChoice", "stem": "具有以下自旋量子数的原子核中，目前研究最多用途最广的是"}, {"qid": "50-2", "ans": "C", "type": "SingleChoice", "stem": "在核磁共振波谱分析中，当质子核外的电子云密度增加时"}, {"qid": "50-3", "ans": "D", "type": "SingleChoice", "stem": "在下列化合物中，字母标出的4种质子，它们的化学位移(δ)从大到小的顺序为［图］"}, {"qid": "51-1", "ans": "A", "type": "SingleChoice", "stem": "核磁共振波谱法在广义上说也是一种吸收光谱法，但它与紫外-可见及红外吸收光谱法的关键差异之一是"}, {"qid": "51-2", "ans": "C", "type": "SingleChoice", "stem": "氢谱主要通过信号的特征提供分子结构的信息，以下选项中不是信号特征的是"}, {"qid": "51-3", "ans": "C", "type": "SingleChoice", "stem": "化合物(CH3)2CHCH2CH(CH3)2，在1H NMR谱图上，有几组峰?从高场到低场各组峰的面积比为多少?"}, {"qid": "52-1", "ans": "B", "type": "SingleChoice", "stem": "在质谱仪中当收集正离子的狭缝位置和加速电压固定时，若逐渐增加磁场强度H，对具有不同质荷比的正离子，其通过狭缝的顺序如何变化？"}, {"qid": "52-2", "ans": "D", "type": "SingleChoice", "stem": "带有电荷为e、质量为m的正离子，在加速电场中被电位V所加速，其速度达υ，若离子的位能(eV）与动能（mυ2/2）相等，当电位V增加两倍时，此"}];
-const BUILTIN = [{"qid": "03-4", "answer": "B", "note": "平台判定：正确答案 B（题库原为 A）。2026-12-01 全量核对。", "ts": "2026-12-01T15:27:01+08:00"}, {"qid": "06-1", "answer": "B", "note": "平台判定：正确答案 B（题库原为 A）。2026-12-01 全量核对。", "ts": "2026-12-01T15:27:01+08:00"}, {"qid": "06-3", "answer": "A", "note": "平台判定：正确答案 A（题库原为 B）。2026-12-01 全量核对。", "ts": "2026-12-01T15:27:01+08:00"}, {"qid": "11-1", "answer": "ABCD", "note": "平台判定：正确答案 ABCD（题库原为 AC）。2026-12-01 全量核对。", "ts": "2026-12-01T15:27:01+08:00"}, {"qid": "14-7", "answer": "C", "note": "平台判定：正确答案 C（题库原为 A）。2026-12-01 全量核对。", "ts": "2026-12-01T15:27:01+08:00"}, {"qid": "15-3", "answer": "B", "note": "平台判定：正确答案 B（题库原为 A）。2026-12-01 全量核对。", "ts": "2026-12-01T15:27:01+08:00"}, {"qid": "16-2", "answer": "A", "note": "平台判定：正确答案 A（题库原为 B）。2026-12-01 全量核对。", "ts": "2026-12-01T15:27:01+08:00"}, {"qid": "17-3", "answer": "ABCD", "note": "平台判定：正确答案 ABCD（题库原为 ABC）。2026-12-01 全量核对。", "ts": "2026-12-01T15:27:01+08:00"}, {"qid": "17-4", "answer": "C", "note": "平台判定：正确答案 C（题库原为 AC）。2026-12-01 全量核对。", "ts": "2026-12-01T15:27:01+08:00"}, {"qid": "18-2", "answer": "B", "note": "平台判定：正确答案 B（题库原为 A）。2026-12-01 全量核对。", "ts": "2026-12-01T15:27:01+08:00"}, {"qid": "18-4", "answer": "B", "note": "平台判定：正确答案 B（题库原为 A）。2026-12-01 全量核对。", "ts": "2026-12-01T15:27:01+08:00"}, {"qid": "20-1", "answer": "B", "note": "平台判定：正确答案 B（题库原为 A）。2026-12-01 全量核对。", "ts": "2026-12-01T15:27:01+08:00"}, {"qid": "25-2", "answer": "BD", "note": "平台判定：正确答案 BD（题库原为 AB）。2026-12-01 全量核对。", "ts": "2026-12-01T15:27:01+08:00"}, {"qid": "26-3", "answer": "B", "note": "平台判定：正确答案 B（题库原为 A）。2026-12-01 全量核对。", "ts": "2026-12-01T15:27:01+08:00"}, {"qid": "26-4", "answer": "ABC", "note": "平台判定：正确答案 ABC（题库原为 ABCD）。2026-12-01 全量核对。", "ts": "2026-12-01T15:27:01+08:00"}, {"qid": "27-1", "answer": "B", "note": "平台判定：正确答案 B（题库原为 BD）。2026-12-01 全量核对。", "ts": "2026-12-01T15:27:01+08:00"}, {"qid": "27-2", "answer": "BD", "note": "平台判定：正确答案 BD（题库原为 A）。2026-12-01 全量核对。", "ts": "2026-12-01T15:27:01+08:00"}, {"qid": "28-2", "answer": "B", "note": "平台判定：正确答案 B（题库原为 A）。2026-12-01 全量核对。", "ts": "2026-12-01T15:27:01+08:00"}, {"qid": "31-2", "answer": "B", "note": "平台判定：正确答案 B（题库原为 A）。2026-12-01 全量核对。", "ts": "2026-12-01T15:27:01+08:00"}, {"qid": "43-2", "answer": "BCD", "note": "平台判定：正确答案 BCD（题库原为 BC）。2026-12-01 全量核对。", "ts": "2026-12-01T15:27:01+08:00"}, {"qid": "45-3", "answer": "D", "note": "平台判定：正确答案 D（题库原为 A）。2026-12-01 全量核对。", "ts": "2026-12-01T15:27:01+08:00"}, {"qid": "49-1", "answer": "AB", "note": "平台判定：正确答案 AB（题库原为 AC）。2026-12-01 全量核对。", "ts": "2026-12-01T15:27:01+08:00"}, {"qid": "49-3", "answer": "BCDE", "note": "平台判定：正确答案 BCDE（题库原为 ABCDE）。2026-12-01 全量核对。", "ts": "2026-12-01T15:27:01+08:00"}, {"qid": "51-1", "answer": "A", "note": "平台判定：正确答案 A（题库原为 D）。2026-12-01 全量核对。", "ts": "2026-12-01T15:27:01+08:00"}, {"qid": "52-2", "answer": "D", "note": "平台判定：正确答案 D（题库原为 C）。2026-12-01 全量核对。", "ts": "2026-12-01T15:27:01+08:00"}];
-const KEY = 'xt_corr_v1';
-const JUDGE = {A:'true', B:'false'};
+/* ---------- 基础工具 ---------- */
+const qs = (sel, root) => (root || document).querySelectorAll(sel);
+const articles = Array.from(qs('article.q'));
+const keyOf = (li) => {
+  const k = li.getAttribute('data-key') || '';
+  if (k === 'true') return 'A';
+  if (k === 'false') return 'B';
+  return k.toUpperCase();
+};
+const ansOf = (art) => (art.getAttribute('data-ans') || '').toUpperCase().replace(/[^A-E]/g, '');
+const picks = new Map();   // qid -> Set(letter)
 
-function loadC(){ try{ return JSON.parse(localStorage.getItem(KEY)||'{}') || {}; }catch(e){ return {}; } }
-let CORR = loadC();
+/* ---------- 自测模式 ---------- */
+let quizOn = false;
+const btnQuiz = document.getElementById('btnQuiz');
+const btnAna = document.getElementById('btnAna');
 
-function normAns(a){ return (a||'').toUpperCase().replace(/[^A-E]/g,'').split('').sort().join(''); }
-function saveC(){ try{ localStorage.setItem(KEY, JSON.stringify(CORR)); }catch(e){} }
-(function mergeBuiltin(){
-  let changed = false;
-  (BUILTIN||[]).forEach(b=>{ if(b && b.qid && !CORR[b.qid]){ CORR[b.qid] = {answer:b.answer, note:b.note||'', ts:b.ts||''}; changed = true; } });
-  if(changed) saveC();
-})();
-
-function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-
-function keyFor(qid, letter, type){
-  if(type === 'Judgement') return JUDGE[letter] || letter;
-  return letter;
+function clearQuizMarks() {
+  articles.forEach((art) => {
+    art.classList.remove('right', 'wrong', 'checked');
+    qs('li.opt', art).forEach((li) => li.classList.remove('picked', 'hit', 'miss'));
+  });
+  picks.clear();
+  document.body.classList.remove('revealed');
 }
 
-function paint(qid){
-  const art = document.getElementById('q-'+qid);
-  if(!art) return;
-  const base = art.dataset.ans || '';
-  const c = CORR[qid];
-  const ans = c ? normAns(c.answer) : base;
-  const pill = art.querySelector('.ans-pill');
-  if(!ans){
-    pill.className = 'ans-pill missing';
-    pill.textContent = '答案待补';
-  } else if(c){
-    pill.className = 'ans-pill corrected';
-    pill.innerHTML = '答案 <b>'+esc(ans)+'</b> · 已更正';
-  } else {
-    pill.className = 'ans-pill';
-    pill.innerHTML = '答案 <b>'+esc(ans)+'</b>';
+function toggleQuiz() {
+  quizOn = !quizOn;
+  document.body.classList.toggle('selftest', quizOn);
+  btnQuiz.textContent = quizOn ? '退出自测' : '自测模式';
+  if (!quizOn) clearQuizMarks();
+  if (quizOn) {
+    clearQuizMarks();
+    window.scrollTo({ top: 0 });
   }
-  const type = art.dataset.type;
-  art.querySelectorAll('.opt').forEach(li=>{
-    let letter = li.dataset.key;
-    if(type === 'Judgement') letter = (letter === 'true' ? 'A' : 'B');
-    const ok = !!ans && ans.indexOf(letter) >= 0;
-    li.classList.toggle('ok', ok);
-    li.classList.toggle('bad', !!ans && !ok);
-    const mk = li.querySelector('.mk');
-    mk.textContent = ans ? (ok ? '✓' : '✕') : '';
-  });
-  let line = art.querySelector('.corr-line');
-  if(c){
-    if(!line){
-      line = document.createElement('div');
-      line.className = 'corr-line';
-      art.appendChild(line);
+}
+
+qs('li.opt').forEach((li) => {
+  li.addEventListener('click', () => {
+    if (!quizOn) return;
+    const art = li.closest('article.q');
+    if (!art || art.classList.contains('checked')) return;
+    const qid = art.getAttribute('data-qid');
+    const type = art.getAttribute('data-type');
+    const set = picks.get(qid) || new Set();
+    const k = keyOf(li);
+    if (type === 'MultipleChoice') {
+      if (set.has(k)) { set.delete(k); li.classList.remove('picked'); }
+      else { set.add(k); li.classList.add('picked'); }
+    } else {
+      if (set.has(k)) { set.delete(k); li.classList.remove('picked'); }
+      else {
+        set.clear();
+        qs('li.opt', art).forEach((x) => x.classList.remove('picked'));
+        set.add(k);
+        li.classList.add('picked');
+      }
     }
-    line.innerHTML = '已更正：原答案 '+esc(base||'（空）')+' → 平台判定 <b>'+esc(ans)+'</b>'+(c.note? '　备注：'+esc(c.note):'');
-  } else if(line){ line.remove(); }
-}
-
-function counts(){
-  const n = Object.keys(CORR).length;
-  document.getElementById('fabCount').textContent = n;
-  document.getElementById('fbCount2').textContent = n;
-  document.getElementById('fbExport');
-}
-
-function renderRows(){
-  const box = document.getElementById('fbRows');
-  const ks = Object.keys(CORR).sort();
-  if(!ks.length){ box.innerHTML = '<div class="fb-empty">还没有记录。下方新增一条，或点题目右侧的“反馈”。</div>'; return; }
-  box.innerHTML = ks.map(k=>{
-    const c = CORR[k];
-    const art = document.getElementById('q-'+k);
-    const base = art ? (art.dataset.ans||'') : '';
-    return '<div class="fb-row" data-qid="'+esc(k)+'">'
-      + '<span class="q">'+esc(k)+'</span>'
-      + '<span><span class="old">'+esc(base||'空')+'</span> → <span class="new">'+esc(c.answer)+'</span></span>'
-      + '<span class="note" title="'+esc(c.note||'')+'">'+esc(c.note||'')+'</span>'
-      + '<button class="del" title="删除">×</button></div>';
-  }).join('');
-  box.querySelectorAll('.del').forEach(b=>{
-    b.onclick = ()=>{ const q = b.closest('.fb-row').dataset.qid; delete CORR[q]; saveC(); paint(q); refresh(); };
+    picks.set(qid, set);
   });
-}
-
-function refresh(){ counts(); renderRows(); }
-
-function applyList(list){
-  let n = 0;
-  (list||[]).forEach(r=>{
-    if(!r || !r.qid) return;
-    const a = normAns(r.answer);
-    if(!a || !DATA.find(d=>d.qid===r.qid)) return;
-    CORR[r.qid] = {answer:a, note:r.note||'', ts:new Date().toISOString()};
-    paint(r.qid); n++;
-  });
-  saveC(); refresh();
-  return n;
-}
-
-function parseLoose(text){
-  const t = (text||'').trim();
-  if(!t) return [];
-  if(t[0] === '[' || t[0] === '{'){
-    const o = JSON.parse(t);
-    return Array.isArray(o) ? o : (o.corrections || o.items || []);
-  }
-  return t.split(/\n+/).map(line=>{
-    const m = line.trim().match(/^([0-9]{2}-[0-9]{1,2})[\s,，:：]+([A-Ea-e]+)\s*(.*)$/);
-    return m ? {qid:m[1], answer:m[2], note:m[3]} : null;
-  }).filter(Boolean);
-}
-
-/* ---------- panel ---------- */
-const panel = document.getElementById('fbPanel');
-function openPanel(qid){
-  panel.classList.add('on');
-  if(qid){ document.getElementById('fbQid').value = qid; document.getElementById('fbAns').focus(); }
-}
-function closePanel(){ panel.classList.remove('on'); }
-document.getElementById('fab').onclick = ()=> panel.classList.contains('on') ? closePanel() : openPanel();
-document.getElementById('fbClose').onclick = closePanel;
-document.getElementById('btnOpenFb').onclick = ()=> openPanel();
-
-document.querySelectorAll('.fb-tabs button').forEach(b=>{
-  b.onclick = ()=>{
-    document.querySelectorAll('.fb-tabs button').forEach(x=>x.classList.remove('on'));
-    document.querySelectorAll('.fb-pane').forEach(x=>x.classList.remove('on'));
-    b.classList.add('on');
-    document.getElementById('pane-'+b.dataset.tab).classList.add('on');
-    if(b.dataset.tab === 'bulk'){ document.getElementById('fbJson').value = JSON.stringify(XT.list(), null, 1); }
-  };
 });
 
-document.querySelectorAll('.fb-mini').forEach(b=>{
-  b.onclick = ()=> openPanel(b.dataset.qid);
+function grade() {
+  if (!quizOn) return;
+  let total = 0, right = 0, answered = 0;
+  articles.forEach((art) => {
+    const qid = art.getAttribute('data-qid');
+    const ans = ansOf(art);
+    const picked = picks.get(qid) || new Set();
+    const has = picked.size > 0;
+    art.classList.add('checked');
+    if (has) { answered += 1; total += 1; }
+    const ok = has && ans && [...picked].sort().join('') === [...ans].sort().join('');
+    if (ok) { right += 1; art.classList.add('right'); }
+    else if (has) art.classList.add('wrong');
+    qs('li.opt', art).forEach((li) => {
+      const k = keyOf(li);
+      const isAns = ans.includes(k);
+      const isPick = picked.has(k);
+      if (isAns) li.classList.add('hit');
+      else if (isPick) li.classList.add('miss');
+      li.classList.remove('picked');
+    });
+  });
+  document.body.classList.add('revealed');
+  const box = document.getElementById('scoreBox');
+  const rate = total ? Math.round((right / total) * 100) : 0;
+  box.innerHTML = '已作答 <b>' + answered + '</b> / ' + articles.length +
+    ' 题　答对 <b>' + right + '</b> 题　正确率 <b>' + rate + '%</b>';
+  box.style.display = 'block';
+  box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+document.getElementById('btnGrade').addEventListener('click', grade);
+document.getElementById('btnReset').addEventListener('click', () => {
+  clearQuizMarks();
+  document.getElementById('scoreBox').style.display = 'none';
+  window.scrollTo({ top: 0 });
 });
 
-document.getElementById('fbForm').onsubmit = (ev)=>{
-  ev.preventDefault();
-  const qid = document.getElementById('fbQid').value.trim();
-  const ans = document.getElementById('fbAns').value.trim();
-  const note = document.getElementById('fbNote').value.trim();
-  const n = applyList([{qid, answer:ans, note}]);
-  document.getElementById('fbMsg').textContent = n ? ('已保存 '+qid+' → '+normAns(ans)) : '题号或答案无法识别';
-  document.getElementById('fbMsg').className = n ? '' : 'err';
-  if(n){ document.getElementById('fbAns').value=''; document.getElementById('fbNote').value=''; }
-};
-
-document.getElementById('fbApply').onclick = ()=>{
-  const msg = document.getElementById('fbMsg');
-  try{
-    const n = applyList(parseLoose(document.getElementById('fbJson').value));
-    msg.textContent = '已应用 '+n+' 条更正'; msg.className = '';
-    document.getElementById('fbJson').value = JSON.stringify(XT.list(), null, 1);
-  }catch(e){ msg.textContent = '格式错误：'+e.message; msg.className = 'err'; }
-};
-document.getElementById('fbExport').onclick = ()=>{
-  document.getElementById('fbJson').value = JSON.stringify(XT.list(), null, 1);
-  document.getElementById('fbMsg').textContent = '已导出到文本框'; document.getElementById('fbMsg').className = '';
-};
-document.getElementById('fbCopy').onclick = async ()=>{
-  const txt = document.getElementById('fbJson').value || JSON.stringify(XT.list(), null, 1);
-  try{ await navigator.clipboard.writeText(txt); document.getElementById('fbMsg').textContent='已复制'; }
-  catch(e){ document.getElementById('fbMsg').textContent='复制失败，请手动选中'; document.getElementById('fbMsg').className='err'; }
-};
-document.getElementById('fbDownload').onclick = ()=>{
-  const blob = new Blob([JSON.stringify(XT.list(), null, 2)], {type:'application/json'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'xuetangx_corrections.json';
-  a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href), 3000);
-};
-document.getElementById('fbClear').onclick = ()=>{
-  if(!confirm('清空所有更正记录？（不可撤销）')) return;
-  CORR = {}; saveC(); DATA.forEach(d=>paint(d.qid)); refresh();
-  document.getElementById('fbMsg').textContent = '已清空';
-};
-
-/* ---------- api ---------- */
-const XT = {
-  apply(list){ return applyList(list); },
-  remove(qid){ delete CORR[qid]; saveC(); paint(qid); refresh(); },
-  clear(){ CORR = {}; saveC(); DATA.forEach(d=>paint(d.qid)); refresh(); },
-  list(){ return Object.keys(CORR).sort().map(q=>({qid:q, ...CORR[q]})); },
-  export(){ return JSON.stringify({version:1, updated:new Date().toISOString(), corrections:this.list()}, null, 1); },
-  open(qid){ openPanel(qid); },
-  close(){ closePanel(); },
-  push(){
-    try{
-      const body = JSON.stringify({t:'corrections', len:Object.keys(CORR).length, data:this.export()});
-      if(navigator.sendBeacon) navigator.sendBeacon('http://127.0.0.1:18765/log', body);
-      else fetch('http://127.0.0.1:18765/log', {method:'POST', body});
-      return true;
-    }catch(e){ return false; }
-  },
-  data(){ return DATA; }
-};
-window.XT = XT;
-
-/* hash import: #fb=base64 */
-try{
-  const m = location.hash.match(/^#fb=(.+)$/);
-  if(m){
-    const txt = decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/'))));
-    const n = applyList(parseLoose(txt));
-    if(n) console.log('applied', n);
-  }
-}catch(e){ console.warn('hash import failed', e); }
-
-/* toolbar */
+/* ---------- 工具栏 ---------- */
+btnQuiz.addEventListener('click', toggleQuiz);
 let anaOpen = true;
-document.getElementById('btnAna').onclick = (ev)=>{
+btnAna.addEventListener('click', (ev) => {
   anaOpen = !anaOpen;
-  document.querySelectorAll('.ana').forEach(x=> x.style.display = anaOpen ? '' : 'none');
+  qs('.ana').forEach((x) => { x.style.display = anaOpen ? '' : 'none'; });
   ev.target.textContent = anaOpen ? '收起解析' : '展开解析';
-};
-document.getElementById('btnTop').onclick = ()=> window.scrollTo({top:0, behavior:'smooth'});
-
-DATA.forEach(d=>paint(d.qid));
-refresh();
+});
+document.getElementById('btnTop').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 </script>
+
 </body>
 </html>
