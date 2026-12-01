@@ -3463,8 +3463,10 @@ function grade() {
     return;
   }
   const rate = Math.round((right / answered) * 100);
-  scoreBox.innerHTML = '已作答 <b>' + answered + '</b> / ' + articles.length +
-    ' 题　答对 <b>' + right + '</b> 题　正确率 <b>' + rate + '%</b>';
+  const wrong = answered - right;
+  scoreBox.innerHTML = '本次检查 <b>' + answered + '</b> 题　答对 <b>' + right + '</b> 题　答错 <b>' +
+    wrong + '</b> 题　正确率 <b>' + rate + '%</b><br><span style="font-size:13px;color:#8a7a5f">' +
+    '只判已作答的题，没作答的题不影响结果（全卷共 ' + articles.length + ' 题）</span>';
   scoreBox.style.display = 'block';
   scoreBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
