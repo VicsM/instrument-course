@@ -2,6 +2,9 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/avatar-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/avatar-64.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/avatar-180.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>现代材料分析方法 · 作业题库（含答案）</title>
 <style>
@@ -20,21 +23,6 @@ a{color:inherit;text-decoration:none}
 /* hero */
 .hero{background:linear-gradient(135deg,#233754,#35507c 55%,#4a6b9c);color:#fff;
   border-radius:16px;padding:26px 30px 24px;margin-bottom:24px;position:relative;overflow:hidden}
-.hero .kicker,.hero h1,.hero .sub,.hero .chips,.hero .note{position:relative;z-index:2}
-.hero h1,.hero .sub,.hero .note{max-width:calc(100% - 150px)}
-.hero .chips{max-width:calc(100% - 150px)}
-.hero .hav{position:absolute;right:24px;top:24px;width:118px;height:118px;border-radius:14px;object-fit:cover;
-  border:1px solid rgba(255,255,255,.3);box-shadow:0 14px 30px -16px rgba(0,0,0,.85);z-index:2}
-.hero .navlink{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#eef3fa;
-  border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.14);border-radius:999px;padding:4px 11px;
-  margin-bottom:12px;font-family:"Source Han Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
-.hero .navlink:hover{background:rgba(255,255,255,.24)}
-@media (max-width:760px){
-  .hero{padding:16px 16px 18px}
-  .hero h1,.hero .sub,.hero .note,.hero .chips{max-width:100%}
-  .hero .hav{position:absolute;right:16px;top:14px;width:66px;height:66px;margin:0}
-  .hero .navlink{margin-bottom:10px;padding-right:76px}
-}
 .hero:before{content:"";position:absolute;right:-60px;top:-80px;width:280px;height:280px;
   border:1px solid rgba(255,255,255,.18);border-radius:50%}
 .hero:after{content:"";position:absolute;right:10px;top:-120px;width:280px;height:280px;
@@ -46,7 +34,6 @@ a{color:inherit;text-decoration:none}
 .chips span{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);
   border-radius:999px;padding:4px 13px;font-size:12.5px;color:#eef3fa}
 .hero .note{margin-top:14px;font-size:12.5px;color:#c9d7ea;max-width:860px;position:relative;z-index:2;line-height:1.9}
-@media (max-width:760px){.hero h1{font-size:24px}.hero .note{max-width:100%}}
 /* layout */
 .side{width:266px;flex:0 0 266px;position:sticky;top:18px;align-self:flex-start;
   max-height:calc(100vh - 36px);overflow:auto;background:rgba(255,255,255,.72);
@@ -267,8 +254,6 @@ body.selftest .toolbar #btnQuiz { background: #8a5b1f; border-color: #8a5b1f; }
   </nav>
   <main class="main">
     <header class="hero">
-      <a class="navlink" href="https://vicsm.github.io/nav/">← 站点导航</a>
-      <img class="hav" src="assets/avatar.jpg" alt="">
       <div class="kicker">Modern Methods of Materials Analysis</div>
       <h1>现代材料分析方法 · 作业题库（含答案）</h1>
       <div class="sub">暨南大学 · 学堂在线 · 现代材料分析方法（2026秋）</div>

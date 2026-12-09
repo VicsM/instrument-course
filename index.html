@@ -2,6 +2,9 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/avatar-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/avatar-64.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/avatar-180.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>现代仪器分析技术 · 课程录音</title>
 <style>
@@ -170,34 +173,9 @@
   html.light .quizwrap{background:var(--bg)}
   html.light ::-webkit-scrollbar-thumb{background:#c7cfdb}
   html.light ::-webkit-scrollbar-thumb:hover{background:#b3bdcc}
-
-  /* ---- 头图 ---- */
-  :root{--hh:104px}
-  #hero{position:fixed;top:0;left:0;right:0;height:var(--hh);z-index:82;display:flex;align-items:center;gap:16px;
-        padding:0 18px;background:linear-gradient(90deg,#0b0f15 0%,#10161f 46%,#16202c 100%);
-        border-bottom:1px solid var(--line);overflow:hidden}
-  #hero:before{content:"";position:absolute;inset:0;
-        background:radial-gradient(620px 200px at 34% 120%,rgba(79,140,255,.18),transparent 72%)}
-  #hero .hi{position:relative;z-index:2;min-width:0;flex:1}
-  #hero .hk{font-size:10px;letter-spacing:.3em;color:#8fa6c4;text-transform:uppercase}
-  #hero .ht{font-size:17px;font-weight:700;letter-spacing:.3px;margin-top:3px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-  #hero .ht small{font-weight:400;font-size:12.5px;color:var(--dim)}
-  #hero .hl{position:relative;z-index:2;flex:0 0 auto;font-size:12px;color:#dfe9ff;white-space:nowrap;
-        border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.08);border-radius:999px;padding:5px 11px}
-  #hero .hl:hover{background:rgba(255,255,255,.16)}
-  #hero .hav{position:relative;z-index:2;height:calc(var(--hh) - 24px);width:auto;border-radius:12px;
-        object-fit:cover;border:1px solid rgba(255,255,255,.22);box-shadow:0 12px 26px -16px rgba(0,0,0,.9)}
-  #nav{top:var(--hh)}
-  .wrap{height:calc(100vh - 48px - var(--hh));margin-top:calc(48px + var(--hh))}
-  .quizwrap{top:calc(48px + var(--hh))!important}
-  .noteswrap{top:calc(48px + var(--hh))}
-  @media(max-width:760px){:root{--hh:76px}#hero .ht{font-size:14.5px}#hero .ht small{display:none}
-    #hero .hk{display:none}#hero{gap:10px;padding:0 12px}#hero .hl{display:none}
-    #hero .hav{height:calc(var(--hh) - 20px)}}
 </style>
 </head>
 <body>
-<div id="hero"><div class="hi"><div class="hk">Course site</div><div class="ht">现代仪器分析技术<small>课程录音 · 字幕 · 双语课件 · 讲义</small></div></div><a class="hl" href="https://vicsm.github.io/nav/">站点导航 ↗</a><img class="hav" src="assets/avatar.jpg" alt=""></div>
 <div id="nav">
   <span class="nbrand">现代仪器分析技术<small id="sub">课程录音 · 字幕 · 习题</small></span>
   <div class="tabs"><button id="tabCourse" class="on">课程</button><button id="tabQuiz">做题</button><button id="tabNotes">讲义</button></div>
