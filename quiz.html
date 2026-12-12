@@ -242,6 +242,32 @@ let S = {
 try{ const s=JSON.parse(localStorage.getItem(LS)||'{}'); if(s.stats) S.stats=s.stats; }catch(e){}
 const save = ()=>{ try{ localStorage.setItem(LS, JSON.stringify({stats:S.stats})); }catch(e){} };
 
+
+/* ---------------- zzyn 账号 / 记录同步（quiz） ---------------- */
+function zzSetData(setKey, lastNo){
+  const items = DATA.filter(q=>String(q.set)===String(setKey));
+  let answered=0, correct=0; const detail={};
+  items.forEach(q=>{
+    const st=S.stats[q.id];
+    if(st && (st.ok+st.bad)>0){ answered++; if(st.last==='ok'){correct++; detail[q.id]='correct';} else detail[q.id]='wrong'; }
+  });
+  return { answered, correct, index: Math.max(0, (lastNo||answered)-1), detail };
+}
+function zzPushSet(setKey, lastNo){ if(window.ZZ) ZZ.saveQuiz(String(setKey), zzSetData(setKey, lastNo)); }
+function zzApplyRec(rec){
+  if(!rec || !rec.quiz) return;
+  Object.keys(rec.quiz).forEach(k=>{
+    const detail=((rec.quiz[k]||{}).d||{}).detail||{};
+    Object.keys(detail).forEach(id=>{
+      const ok = detail[id]==='correct';
+      S.stats[id] = { ok: ok?1:0, bad: ok?0:1, last: ok?'ok':'bad' };
+    });
+  });
+  save(); navList(); if(S.mode==='read') renderRead();
+}
+window.addEventListener('zz:ready', ()=>{ if(window.ZZ) ZZ.onLogin(zzApplyRec); });
+if(window.ZZ) ZZ.onLogin(zzApplyRec);
+
 const $ = s=>document.querySelector(s);
 const esc = s=>s;
 const byId = {}; DATA.forEach(q=>byId[q.id]=q);
@@ -403,7 +429,7 @@ function submitPrac(){
   const sel = P.sel[q.id]||[];
   if(!sel.length) return;
   const r = judge(q,sel);
-  bump(q.id, r.ok);
+  bump(q.id, r.ok); zzPushSet(q.set, q.no);
   if(P.instant){ P.done[q.id]=true; renderPrac(); }
   else { P.done[q.id]=true; nextNoJudge(); }
 }
@@ -582,5 +608,8 @@ addEventListener('resize', ()=>setModeUI());
   if (p.get("mode") === "practice") { var b = document.querySelector('[data-mode="practice"]'); if (b) b.click(); }
 })();
 </script>
+  <link rel="stylesheet" href="assets/zzyn.css">
+  <script>document.documentElement.setAttribute("data-zz-theme","dark");document.documentElement.setAttribute("data-zz-tokens","off")</script>
+  <script src="assets/zzyn.js" data-zz='{"site": "现代仪器分析技术 · 习题", "sub": "6 套 · 189 题", "mode": "bar", "theme": "auto", "kind": "quiz"}'></script>
 </body>
 </html>
