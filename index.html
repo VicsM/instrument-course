@@ -173,6 +173,49 @@
   html.light .quizwrap{background:var(--bg)}
   html.light ::-webkit-scrollbar-thumb{background:#c7cfdb}
   html.light ::-webkit-scrollbar-thumb:hover{background:#b3bdcc}
+
+/* ---------- 顶栏（重建，2026-12-14） ---------- */
+#nav{
+  position:fixed;top:0;left:0;right:0;height:48px;
+  display:flex;align-items:center;gap:12px;padding:0 14px;
+  background:var(--panel);border-bottom:1px solid var(--line);z-index:80;
+}
+#nav .nbrand{
+  display:flex;flex-direction:column;justify-content:center;line-height:1.15;
+  font-weight:700;font-size:14px;letter-spacing:.2px;white-space:nowrap;color:var(--fg);
+}
+#nav .nbrand small{display:block;margin-top:2px;color:var(--dim);font-weight:400;font-size:11px;letter-spacing:0}
+#nav .tabs{display:flex;gap:3px;padding:3px;background:var(--panel2);border:1px solid var(--line);border-radius:10px}
+#nav .tabs button{
+  background:transparent;border:0;color:var(--dim);border-radius:8px;
+  padding:6px 16px;font-size:13px;font-family:inherit;cursor:pointer;flex:0 0 auto;
+}
+#nav .tabs button:hover{color:var(--fg)}
+#nav .tabs button.on{background:var(--hl);color:var(--fg);font-weight:600;box-shadow:inset 0 0 0 1px #33507f}
+#nav .sp{flex:1}
+#nav .navbtn{
+  height:30px;display:inline-flex;align-items:center;justify-content:center;
+  background:transparent;border:1px solid var(--line);color:var(--dim);
+  border-radius:8px;padding:0 12px;font-size:12.5px;font-family:inherit;cursor:pointer;
+}
+#nav .navbtn:hover{background:var(--panel2);color:var(--fg)}
+#nav #zzAcct{min-width:82px;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#nav #zzAcct.on{border-color:#33507f;background:var(--hl);color:var(--fg)}
+@media(max-width:760px){
+  #nav{gap:8px;padding:0 10px}
+  #nav .nbrand{display:none}
+  #nav .tabs button{padding:6px 12px}
+  #nav #zzAcct{min-width:0;max-width:96px;padding:0 9px}
+}
+
+@media(max-width:430px){
+  #nav{gap:6px;padding:0 8px}
+  #nav .tabs{padding:2px;gap:2px}
+  #nav .tabs button{padding:6px 8px;font-size:12px}
+  #nav .navbtn{height:28px;padding:0 8px;font-size:12px}
+  #nav #zzAcct{min-width:0;max-width:62px}
+  #nav #themeBtn{width:34px;padding:0;justify-content:center}
+}
 </style>
 </head>
 <body>
@@ -180,6 +223,7 @@
   <span class="nbrand">现代仪器分析技术<small id="sub">课程录音 · 字幕 · 习题</small></span>
   <div class="tabs"><button id="tabCourse" class="on">课程</button><button id="tabQuiz">做题</button><button id="tabNotes">讲义</button></div>
   <span class="sp"></span>
+  <button id="zzAcct" class="navbtn" title="输入账号">登录</button>
   <button id="themeBtn" class="navbtn" title="切换日间 / 夜间">☀ 日间</button>
 </div>
 <div class="wrap">
@@ -641,7 +685,9 @@
       const light = t === "light";
       document.documentElement.classList.toggle("light", light);
       try { localStorage.setItem("theme", t); } catch (e) {}
-      $("themeBtn").textContent = light ? "☾ 夜间" : "☀ 日间";
+      const narrow = window.innerWidth <= 430;
+      $("themeBtn").textContent = narrow ? (light ? "☾" : "☀") : (light ? "☾ 夜间" : "☀ 日间");
+      $("themeBtn").title = light ? "切换到夜间" : "切换到日间";
       paintQuiz();
     };
 
@@ -709,7 +755,30 @@
 })();
 </script>
   <link rel="stylesheet" href="assets/zzyn.css?v=20261217">
-  <script>document.documentElement.setAttribute("data-zz-theme","dark");document.documentElement.setAttribute("data-zz-tokens","on")</script>
-  <script src="assets/zzyn.js?v=20261217" data-zz='{"site": "现代仪器分析技术", "mode": "chip", "theme": "dark"}'></script>
+  <script>document.documentElement.setAttribute("data-zz-theme","dark");document.documentElement.setAttribute("data-zz-tokens","off")</script>
+  <script src="assets/zzyn.js?v=20261217" data-zz='{"site": "现代仪器分析技术", "mode": "none", "theme": "dark"}'></script>
+<script>
+(() => {
+  const b = document.getElementById("zzAcct");
+  if (!b) return;
+  const sync = () => {
+    const u = (window.ZZ && ZZ.user && ZZ.user()) || "";
+    b.textContent = u || "登录";
+    b.classList.toggle("on", !!u);
+    b.title = u ? ("已登录：" + u + "（点一下可退出）") : "输入账号";
+  };
+  b.addEventListener("click", () => {
+    if (!window.ZZ) return;
+    const u = ZZ.user && ZZ.user();
+    if (u) { if (confirm("已登录：" + u + "\n要退出吗？")) ZZ.logout(); }
+    else ZZ.openLogin();
+  });
+  window.addEventListener("zz:ready", sync);
+  document.addEventListener("DOMContentLoaded", sync);
+  if (window.ZZ) { ZZ.onLogin(sync); ZZ.onLogout(sync); }
+  sync();
+})();
+</script>
+
 </body>
 </html>
